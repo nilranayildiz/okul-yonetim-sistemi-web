@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+
+{% block title %}{{ baslik }}{% endblock %}
+
+{% block content %}
+<style>
+    .user-form-page {
+        display: grid;
+        gap: 20px;
+    }
+
+    .form-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 28px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at 90% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+    }
+
+    .form-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.8px;
+    }
+
+    .form-hero p {
+        margin: 0;
+        max-width: 760px;
+        color: #bca9df;
+        line-height: 1.55;
+        font-weight: 650;
+    }
+
+    .user-form-card {
+        padding: 30px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at top right, rgba(168, 85, 247, 0.16), transparent 34%),
+            linear-gradient(145deg, rgba(45, 24, 70, 0.96), rgba(17, 8, 30, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    .user-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(260px, 1fr));
+        gap: 22px 26px;
+        align-items: start;
+    }
+
+    .user-form-group {
+        display: grid;
+        gap: 8px;
+    }
+
+    .user-form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .user-form-group label {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 950;
+    }
+
+    .user-form-group small {
+        color: #b8a8d4;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .user-form-group input,
+    .user-form-group select {
+        width: 100%;
+        height: 54px;
+        border-radius: 17px;
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        background: #0c0615;
+        color: #fff;
+        padding: 0 15px;
+        outline: none;
+        font-size: 15px;
+        transition: 0.2s ease;
+    }
+
+    .user-form-group input::placeholder {
+        color: #9f8ec8;
+    }
+
+    .user-form-group input:focus,
+    .user-form-group select:focus {
+        border-color: rgba(216, 180, 254, 0.58);
+        box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.16);
+    }
+
+    .user-form-group select option {
+        background: #1b102b;
+        color: #fff;
+    }
+
+    .user-password-wrap {
+        position: relative;
+        width: 100%;
+    }
+
+    .user-password-wrap input {
+        padding-right: 64px !important;
+    }
+
+    .user-password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 7px;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border: 1px solid rgba(216, 180, 254, 0.22);
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(192, 132, 252, 0.24), rgba(124, 58, 237, 0.38));
+        color: #fff;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: 0.2s ease;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.20);
+        padding: 0;
+        line-height: 1;
+    }
+
+    .user-password-toggle:hover {
+        transform: translateY(-50%) scale(1.04);
+        border-color: rgba(216, 180, 254, 0.42);
+    }
+
+    .user-password-toggle svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .role-field {
+        animation: softIn 0.16s ease;
+    }
+
+    @keyframes softIn {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .user-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .user-form-actions a,
+    .user-form-actions button {
+        min-height: 46px;
+        border-radius: 15px;
+        padding: 0 20px;
+        border: 0;
+        cursor: pointer;
+        font-weight: 950;
+        color: #fff;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s ease;
+    }
+
+    .user-form-actions a {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .user-form-actions button {
+        background: linear-gradient(135deg, #c084fc, #9333ea 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.30);
+    }
+
+    .user-form-actions a:hover,
+    .user-form-actions button:hover {
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 900px) {
+        .form-hero {
+            display: grid;
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        .user-form-card {
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        .user-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .user-form-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .user-form-actions a,
+        .user-form-actions button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="user-form-page">
+    <div class="form-hero">
+        <div>
+            <span class="page-label">Kullanıcı Yönetimi</span>
+            <h1>{{ baslik }}</h1>
+            <p>
+                Öğrenci okul numarasıyla, öğretmen öğretmen numarasıyla, veli ise
+                <strong>veli-öğrenci numarası</strong> ile giriş yapar.
+            </p>
+        </div>
+
+        <a href="{% url 'kullanicilar' %}" class="secondary-btn">Listeye Dön</a>
+    </div>
+
+    <section class="user-form-card">
+        <form method="post" autocomplete="off">
+            {% csrf_token %}
+            <input type="hidden" name="aktif_mi" value="on">
+
+            <div class="user-form-grid">
+                <div class="user-form-group">
+                    <label for="rol">Rol</label>
+                    <select id="rol" name="rol" required>
+                        <option value="">Rol seçin</option>
+                        <option value="OGRETMEN" {% if secili_rol == "OGRETMEN" %}selected{% endif %}>Öğretmen</option>
+                        <option value="OGRENCI" {% if secili_rol == "OGRENCI" %}selected{% endif %}>Öğrenci</option>
+                        <option value="VELI" {% if secili_rol == "VELI" %}selected{% endif %}>Veli</option>
+                    </select>
+                </div>
+
+                <div class="user-form-group">
+                    <label for="ad_soyad">Ad Soyad</label>
+                    <input
+                        type="text"
+                        id="ad_soyad"
+                        name="ad_soyad"
+                        maxlength="150"
+                        placeholder="Örn: Ali Yılmaz"
+                        value="{{ kullanici.ad_soyad|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="user-form-group">
+                    <label for="telefon">Telefon</label>
+                    <input
+                        type="text"
+                        id="telefon"
+                        name="telefon"
+                        maxlength="17"
+                        placeholder="0 (5xx) xxx xx xx"
+                        value="{{ kullanici.telefon|default:'' }}"
+                    >
+                    <small>Öğrenciler için telefon zorunlu değildir.</small>
+                </div>
+
+                <div class="user-form-group">
+                    <label for="sifre">Şifre</label>
+                    <div class="user-password-wrap">
+                        <input
+                            type="password"
+                            id="sifre"
+                            name="sifre"
+                            minlength="6"
+                            placeholder="{% if kullanici %}Değiştirmek istemiyorsanız boş bırakın{% else %}En az 6 karakter{% endif %}"
+                            {% if not kullanici %}required{% endif %}
+                        >
+
+                        <button type="button" class="user-password-toggle" id="togglePassword" aria-label="Şifreyi göster">
+                            <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+
+                            <svg id="eyeClosed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+                                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.17-5.94"></path>
+                                <path d="M1 1l22 22"></path>
+                                <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-3.12 4.19"></path>
+                                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="user-form-group role-field role-ogretmen">
+                    <label for="ogretmen_no">Öğretmen Numarası</label>
+                    <input
+                        type="text"
+                        id="ogretmen_no"
+                        name="ogretmen_no"
+                        maxlength="30"
+                        placeholder="Örn: 2001"
+                        value="{{ kullanici.ogretmen_no|default:'' }}"
+                    >
+                </div>
+
+                <div class="user-form-group role-field role-ogretmen">
+                    <label for="brans">Branş</label>
+                    <input
+                        type="text"
+                        id="brans"
+                        name="brans"
+                        maxlength="100"
+                        placeholder="Örn: Matematik"
+                        value="{{ kullanici.brans|default:'' }}"
+                    >
+                </div>
+
+                <div class="user-form-group role-field role-ogrenci">
+                    <label for="okul_no">Okul Numarası</label>
+                    <input
+                        type="text"
+                        id="okul_no"
+                        name="okul_no"
+                        maxlength="30"
+                        placeholder="Örn: 1001"
+                        value="{{ kullanici.okul_no|default:'' }}"
+                    >
+                </div>
+
+                <div class="user-form-group role-field role-ogrenci">
+                    <label for="sinif_id">Sınıf</label>
+                    <select id="sinif_id" name="sinif_id">
+                        <option value="">Sınıf seçin</option>
+                        {% for sinif in siniflar %}
+                            <option value="{{ sinif.id }}" {% if kullanici.sinif_id == sinif.id %}selected{% endif %}>
+                                {{ sinif.ad }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="user-form-group role-field role-veli full">
+                    <label for="cocuk_okul_no">Çocuğunun Okul Numarası</label>
+                    <input
+                        type="text"
+                        id="cocuk_okul_no"
+                        name="cocuk_okul_no"
+                        maxlength="30"
+                        placeholder="Örn: 1001"
+                        value="{{ kullanici.ogrenci_no|default:'' }}"
+                    >
+                    <small>Veli girişi otomatik olarak veli-öğrenciNo şeklinde oluşturulur.</small>
+                </div>
+            </div>
+
+            <div class="user-form-actions">
+                <a href="{% url 'kullanicilar' %}">Vazgeç</a>
+                <button type="submit">{{ buton }}</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+    const rolSelect = document.getElementById("rol");
+    const roleFields = document.querySelectorAll(".role-field");
+
+    function rolAlanlariniAyarla() {
+        const rol = rolSelect.value;
+
+        roleFields.forEach(function (field) {
+            field.style.display = "none";
+        });
+
+        if (rol === "OGRETMEN") {
+            document.querySelectorAll(".role-ogretmen").forEach(function (field) {
+                field.style.display = "grid";
+            });
+        }
+
+        if (rol === "OGRENCI") {
+            document.querySelectorAll(".role-ogrenci").forEach(function (field) {
+                field.style.display = "grid";
+            });
+        }
+
+        if (rol === "VELI") {
+            document.querySelectorAll(".role-veli").forEach(function (field) {
+                field.style.display = "grid";
+            });
+        }
+    }
+
+    function telefonFormatla(value) {
+        let digits = value.replace(/\D/g, "");
+
+        if (digits.startsWith("90")) {
+            digits = digits.slice(2);
+        }
+
+        if (!digits.startsWith("0") && digits.length > 0) {
+            digits = "0" + digits;
+        }
+
+        digits = digits.slice(0, 11);
+
+        const p1 = digits.slice(0, 1);
+        const p2 = digits.slice(1, 4);
+        const p3 = digits.slice(4, 7);
+        const p4 = digits.slice(7, 9);
+        const p5 = digits.slice(9, 11);
+
+        let result = p1;
+
+        if (p2) {
+            result += " (" + p2;
+        }
+
+        if (p2.length === 3) {
+            result += ")";
+        }
+
+        if (p3) {
+            result += " " + p3;
+        }
+
+        if (p4) {
+            result += " " + p4;
+        }
+
+        if (p5) {
+            result += " " + p5;
+        }
+
+        return result;
+    }
+
+    const telefonInput = document.getElementById("telefon");
+
+    if (telefonInput) {
+        telefonInput.addEventListener("input", function () {
+            telefonInput.value = telefonFormatla(telefonInput.value);
+        });
+    }
+
+    const passwordInput = document.getElementById("sifre");
+    const toggleButton = document.getElementById("togglePassword");
+    const eyeOpen = document.getElementById("eyeOpen");
+    const eyeClosed = document.getElementById("eyeClosed");
+
+    if (toggleButton && passwordInput && eyeOpen && eyeClosed) {
+        toggleButton.addEventListener("click", function () {
+            const hidden = passwordInput.type === "password";
+
+            passwordInput.type = hidden ? "text" : "password";
+            eyeOpen.style.display = hidden ? "none" : "block";
+            eyeClosed.style.display = hidden ? "block" : "none";
+        });
+    }
+
+    if (rolSelect) {
+        rolSelect.addEventListener("change", rolAlanlariniAyarla);
+        rolAlanlariniAyarla();
+    }
+</script>
+{% endblock %}

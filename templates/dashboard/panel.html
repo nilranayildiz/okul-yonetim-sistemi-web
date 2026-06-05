@@ -1,0 +1,1104 @@
+{% extends "base.html" %}
+{% load app_extras %}
+
+{% block title %}Kontrol Paneli{% endblock %}
+
+{% block content %}
+<style>
+    .ultra-dashboard {
+        display: grid;
+        gap: 18px;
+    }
+
+    .dash-hero {
+        min-height: 215px;
+        position: relative;
+        overflow: hidden;
+        padding: 32px;
+        border-radius: 34px;
+        background:
+            radial-gradient(circle at 86% 4%, rgba(180, 77, 255, 0.33), transparent 34%),
+            radial-gradient(circle at 58% 100%, rgba(59, 130, 246, 0.10), transparent 34%),
+            linear-gradient(145deg, rgba(16, 8, 31, 0.98), rgba(28, 12, 52, 0.92));
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.34);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .dash-hero::before {
+        content: "";
+        position: absolute;
+        width: 690px;
+        height: 280px;
+        right: -120px;
+        top: -55px;
+        background:
+            radial-gradient(circle at 70% 45%, rgba(139, 61, 255, 0.48), transparent 44%),
+            linear-gradient(120deg, transparent, rgba(216, 180, 254, 0.18), transparent);
+        transform: rotate(-8deg);
+        opacity: 0.95;
+    }
+
+    .dash-hero::after {
+        content: "";
+        position: absolute;
+        width: 320px;
+        height: 320px;
+        right: -80px;
+        bottom: -190px;
+        border-radius: 999px;
+        border: 1px solid rgba(216, 180, 254, 0.16);
+        box-shadow: inset 0 0 80px rgba(216, 180, 254, 0.10);
+    }
+
+    .dash-hero > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .dash-hero h1 {
+        margin: 14px 0 10px;
+        color: white;
+        font-size: clamp(38px, 4vw, 58px);
+        line-height: 0.98;
+        letter-spacing: -1.4px;
+    }
+
+    .dash-hero p {
+        margin: 0;
+        max-width: 760px;
+        color: #cdbdf4;
+        font-size: 15px;
+        line-height: 1.68;
+        font-weight: 700;
+    }
+
+    .hero-side {
+        min-width: 245px;
+        display: grid;
+        gap: 12px;
+    }
+
+    .hero-date,
+    .firebase-card {
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.075);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        backdrop-filter: blur(16px);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.20);
+    }
+
+    .hero-date {
+        min-height: 52px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #f3e8ff;
+        font-weight: 950;
+        justify-content: center;
+    }
+
+    .firebase-card {
+        padding: 18px;
+    }
+
+    .firebase-card span {
+        display: block;
+        color: #d8cbed;
+        font-size: 12px;
+        font-weight: 950;
+    }
+
+    .firebase-card strong {
+        display: block;
+        margin-top: 7px;
+        color: #bbf7d0;
+        font-size: 28px;
+        line-height: 1;
+    }
+
+    .firebase-card small {
+        display: block;
+        margin-top: 8px;
+        color: #cdbdf4;
+        line-height: 1.45;
+        font-weight: 650;
+    }
+
+    .dash-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(132px, 1fr));
+        gap: 14px;
+    }
+
+    .dash-stat-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 142px;
+        padding: 18px;
+        border-radius: 25px;
+        background:
+            radial-gradient(circle at top right, rgba(180, 77, 255, 0.20), transparent 36%),
+            linear-gradient(145deg, rgba(27, 15, 51, 0.94), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.26);
+        transition: 0.2s ease;
+    }
+
+    .dash-stat-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(216, 180, 254, 0.28);
+    }
+
+    .dash-stat-card::after {
+        content: "";
+        position: absolute;
+        width: 98px;
+        height: 98px;
+        right: -34px;
+        top: -34px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.22);
+    }
+
+    .dash-stat-icon,
+    .dash-stat-card span,
+    .dash-stat-card strong,
+    .dash-stat-card small {
+        position: relative;
+        z-index: 2;
+        display: block;
+    }
+
+    .dash-stat-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        color: white;
+        background: rgba(139, 61, 255, 0.22);
+        border: 1px solid rgba(216, 180, 254, 0.20);
+        font-size: 20px;
+    }
+
+    .dash-stat-card span {
+        margin-top: 12px;
+        color: #d8cbed;
+        font-size: 13px;
+        font-weight: 850;
+    }
+
+    .dash-stat-card strong {
+        margin-top: 8px;
+        color: white;
+        font-size: 30px;
+        line-height: 1;
+        letter-spacing: -0.5px;
+    }
+
+    .dash-stat-card small {
+        margin-top: 8px;
+        color: #bbf7d0;
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    .dash-main-grid {
+        display: grid;
+        grid-template-columns: 1.45fr 0.86fr;
+        gap: 18px;
+    }
+
+    .dash-box {
+        padding: 24px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at top right, rgba(168, 85, 247, 0.15), transparent 34%),
+            linear-gradient(145deg, rgba(30, 15, 56, 0.96), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.30);
+    }
+
+    .dash-box-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .dash-box-head h2 {
+        margin: 0 0 7px;
+        color: white;
+        font-size: 24px;
+        letter-spacing: -0.4px;
+    }
+
+    .dash-box-head p {
+        margin: 0;
+        color: #bca9df;
+        line-height: 1.55;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .chart-tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .chart-tool,
+    .see-all-link {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 13px;
+        border-radius: 13px;
+        color: #f3e8ff;
+        background: rgba(255, 255, 255, 0.075);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 12px;
+        font-weight: 950;
+        text-decoration: none;
+    }
+
+    .system-chart-wrap {
+        min-height: 338px;
+    }
+
+    .chart-legend {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #d8cbed;
+        font-size: 12px;
+        font-weight: 850;
+    }
+
+    .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--c);
+        box-shadow: 0 0 15px var(--c);
+    }
+
+    .system-chart {
+        width: 100%;
+        height: 280px;
+        display: block;
+        overflow: visible;
+    }
+
+    .grid-line {
+        stroke: rgba(255, 255, 255, 0.075);
+        stroke-width: 1;
+    }
+
+    .axis-label {
+        fill: #9f8ec8;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .chart-area {
+        fill: url(#areaGradient);
+        opacity: 0.42;
+    }
+
+    .chart-line {
+        fill: none;
+        stroke: #a855f7;
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 0 13px rgba(168, 85, 247, 0.70));
+    }
+
+    .chart-point {
+        fill: white;
+        stroke: #a855f7;
+        stroke-width: 4;
+        cursor: pointer;
+    }
+
+    .chart-point:hover {
+        stroke: #f3e8ff;
+        stroke-width: 6;
+    }
+
+    .chart-point-label {
+        fill: white;
+        font-size: 13px;
+        font-weight: 950;
+        text-anchor: middle;
+    }
+
+    .donut-layout {
+        display: grid;
+        grid-template-columns: 230px 1fr;
+        align-items: center;
+        gap: 24px;
+        min-height: 330px;
+    }
+
+    .real-donut {
+        width: 220px;
+        height: 220px;
+        position: relative;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: conic-gradient(#8b3dff 0deg, #8b3dff 360deg);
+        box-shadow:
+            0 24px 60px rgba(139, 61, 255, 0.28),
+            inset 0 0 28px rgba(255, 255, 255, 0.08);
+        cursor: crosshair;
+    }
+
+    .real-donut::after {
+        content: "";
+        position: absolute;
+        width: 126px;
+        height: 126px;
+        border-radius: 999px;
+        background: #0b0616;
+        box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.46);
+    }
+
+    .donut-center {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+    }
+
+    .donut-center span {
+        display: block;
+        color: #bca9df;
+        font-size: 12px;
+        font-weight: 850;
+    }
+
+    .donut-center strong {
+        display: block;
+        margin-top: 5px;
+        color: white;
+        font-size: 32px;
+        line-height: 1;
+    }
+
+    .donut-tooltip {
+        position: fixed;
+        display: none;
+        z-index: 999999;
+        pointer-events: none;
+        min-width: 150px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        color: white;
+        background: rgba(12, 6, 24, 0.96);
+        border: 1px solid rgba(216, 180, 254, 0.24);
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+        font-weight: 900;
+    }
+
+    .donut-tooltip span {
+        display: block;
+        margin-top: 3px;
+        color: #cdbdf4;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .donut-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .donut-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 13px;
+        padding: 10px 0;
+        color: #d8cbed;
+        font-size: 14px;
+        font-weight: 850;
+    }
+
+    .donut-item-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .donut-color {
+        width: 13px;
+        height: 13px;
+        border-radius: 5px;
+        background: var(--c);
+        box-shadow: 0 0 14px var(--c);
+    }
+
+    .donut-item strong {
+        color: white;
+        font-size: 13px;
+    }
+
+    .dash-bottom-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.92fr;
+        gap: 18px;
+    }
+
+    .premium-table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow: hidden;
+        border-radius: 20px;
+    }
+
+    .premium-table th {
+        padding: 14px 13px;
+        text-align: left;
+        color: #d8cbed;
+        font-size: 12px;
+        font-weight: 900;
+        background: rgba(255, 255, 255, 0.045);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .premium-table td {
+        padding: 14px 13px;
+        color: #e9ddfb;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+    }
+
+    .premium-table tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .premium-table strong {
+        color: white;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        padding: 6px 10px;
+        border-radius: 999px;
+        color: #fde68a;
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    .status-pill.success {
+        color: #bbf7d0;
+        background: rgba(34, 197, 94, 0.14);
+        border-color: rgba(34, 197, 94, 0.25);
+    }
+
+    .activity-list-premium {
+        display: grid;
+        gap: 13px;
+    }
+
+    .activity-item-premium {
+        display: grid;
+        grid-template-columns: 48px 1fr auto;
+        gap: 13px;
+        align-items: center;
+        padding: 13px;
+        border-radius: 19px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .activity-icon-premium {
+        width: 48px;
+        height: 48px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        color: white;
+        background: var(--bg);
+        box-shadow: 0 16px 34px rgba(0, 0, 0, 0.24);
+    }
+
+    .activity-item-premium strong {
+        display: block;
+        color: white;
+        margin-bottom: 4px;
+    }
+
+    .activity-item-premium span {
+        color: #bca9df;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .activity-item-premium small {
+        color: #cdbdf4;
+        white-space: nowrap;
+        font-weight: 950;
+        font-size: 12px;
+    }
+
+    .table-link {
+        margin-top: 16px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .table-link a {
+        color: #d8b4fe;
+        font-weight: 950;
+    }
+
+    .empty-premium {
+        padding: 20px;
+        border-radius: 20px;
+        text-align: center;
+        color: #bca9df;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        font-weight: 850;
+    }
+
+    @media (max-width: 1500px) {
+        .dash-stat-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .dash-main-grid,
+        .dash-bottom-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .dash-hero {
+            display: grid;
+            padding: 24px;
+            border-radius: 26px;
+        }
+
+        .hero-side {
+            min-width: 0;
+        }
+
+        .dash-stat-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .donut-layout {
+            grid-template-columns: 1fr;
+            justify-items: center;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .dash-stat-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dash-box-head {
+            display: grid;
+        }
+
+        .activity-item-premium {
+            grid-template-columns: 48px 1fr;
+        }
+
+        .activity-item-premium small {
+            grid-column: 2;
+        }
+    }
+</style>
+
+<div class="ultra-dashboard">
+    <section class="dash-hero">
+        <div>
+            <span class="page-label">Genel Bakış</span>
+            <h1>Kontrol Paneli</h1>
+            <p>
+                Okulunuzun genel durumunu, güncel kayıt sayılarını, ödev ve teslim akışını
+                tek ekrandan takip edin.
+            </p>
+        </div>
+
+        <div class="hero-side">
+            <div class="hero-date">
+                📅 <span id="dashboardDate">Bugün</span>
+            </div>
+
+            <div class="firebase-card">
+                <span>Firebase Durumu</span>
+                <strong>Aktif</strong>
+                <small>Tüm ana veriler sistemde güncel tutuluyor.</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="dash-stat-grid">
+        <article class="dash-stat-card">
+            <div class="dash-stat-icon">🏫</div>
+            <span>Sınıf</span>
+            <strong>{{ toplam_sinif|default:"0" }}</strong>
+            <small>Güncel kayıt sayısı</small>
+        </article>
+
+        <article class="dash-stat-card">
+            <div class="dash-stat-icon">📘</div>
+            <span>Ders</span>
+            <strong>{{ toplam_ders|default:"0" }}</strong>
+            <small>Güncel kayıt sayısı</small>
+        </article>
+
+        <article class="dash-stat-card">
+            <div class="dash-stat-icon">🧑‍🏫</div>
+            <span>Öğretmen</span>
+            <strong>{{ toplam_ogretmen|default:"0" }}</strong>
+            <small>Güncel kayıt sayısı</small>
+        </article>
+
+        <article class="dash-stat-card">
+            <div class="dash-stat-icon">🎓</div>
+            <span>Öğrenci</span>
+            <strong>{{ toplam_ogrenci|default:"0" }}</strong>
+            <small>Güncel kayıt sayısı</small>
+        </article>
+
+        <article class="dash-stat-card">
+            <div class="dash-stat-icon">👪</div>
+            <span>Veli</span>
+            <strong>{{ toplam_veli|default:"0" }}</strong>
+            <small>Güncel kayıt sayısı</small>
+        </article>
+
+        <article class="dash-stat-card">
+            <div class="dash-stat-icon">🧩</div>
+            <span>Ders Ataması</span>
+            <strong>{{ toplam_atama|default:"0" }}</strong>
+            <small>Güncel kayıt sayısı</small>
+        </article>
+
+        <article class="dash-stat-card">
+            <div class="dash-stat-icon">📝</div>
+            <span>Ödev</span>
+            <strong>{{ toplam_odev|default:"0" }}</strong>
+            <small>Güncel kayıt sayısı</small>
+        </article>
+
+        <article class="dash-stat-card">
+            <div class="dash-stat-icon">📦</div>
+            <span>Teslim</span>
+            <strong>{{ toplam_teslim|default:"0" }}</strong>
+            <small>Güncel kayıt sayısı</small>
+        </article>
+    </section>
+
+    <section class="dash-main-grid">
+        <div class="dash-box system-chart-wrap">
+            <div class="dash-box-head">
+                <div>
+                    <h2>Sistem Grafiği</h2>
+                    <p>Grafikteki tüm noktalar mevcut sistem kayıtlarından üretilir.</p>
+                </div>
+
+                <div class="chart-tools">
+                    <span class="chart-tool">Canlı Veri</span>
+                    <span class="chart-tool">Güncel</span>
+                </div>
+            </div>
+
+            <div class="chart-legend">
+                <span class="legend-item"><i class="legend-dot" style="--c:#a855f7;"></i>Kayıt sayısı</span>
+            </div>
+
+            <svg id="realLineChart" class="system-chart" viewBox="0 0 920 280" preserveAspectRatio="none"
+                 data-labels="Sınıf,Ders,Öğretmen,Öğrenci,Veli,Atama,Ödev,Teslim"
+                 data-values="{{ toplam_sinif|default:'0' }},{{ toplam_ders|default:'0' }},{{ toplam_ogretmen|default:'0' }},{{ toplam_ogrenci|default:'0' }},{{ toplam_veli|default:'0' }},{{ toplam_atama|default:'0' }},{{ toplam_odev|default:'0' }},{{ toplam_teslim|default:'0' }}">
+                <defs>
+                    <linearGradient id="areaGradient" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.72"></stop>
+                        <stop offset="100%" stop-color="#a855f7" stop-opacity="0"></stop>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <div class="dash-box">
+            <div class="dash-box-head">
+                <div>
+                    <h2>Sistem Dağılımı</h2>
+                    <p>Yuvarlak grafik güncel kayıt sayılarına göre hesaplanır.</p>
+                </div>
+            </div>
+
+            <div class="donut-layout">
+                <div
+                    id="realDonut"
+                    class="real-donut"
+                    data-labels="Sınıf,Ders,Öğretmen,Öğrenci,Veli,Ödev,Teslim"
+                    data-values="{{ toplam_sinif|default:'0' }},{{ toplam_ders|default:'0' }},{{ toplam_ogretmen|default:'0' }},{{ toplam_ogrenci|default:'0' }},{{ toplam_veli|default:'0' }},{{ toplam_odev|default:'0' }},{{ toplam_teslim|default:'0' }}"
+                    data-colors="#8b3dff,#3b82f6,#f59e0b,#22c55e,#ec4899,#d8b4fe,#fb7185"
+                >
+                    <div class="donut-center">
+                        <span>Toplam</span>
+                        <strong id="donutTotal">0</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div id="donutLegend" class="donut-list"></div>
+
+                    <a href="{% url 'raporlar' %}" class="primary-btn" style="width:100%; margin-top:16px;">
+                        Detaylı Rapor →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dash-bottom-grid">
+        <div class="dash-box">
+            <div class="dash-box-head">
+                <div>
+                    <h2>Son Ödevler & Teslimler</h2>
+                    <p>Sisteme eklenen son ödevler ve teslim durumu.</p>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="premium-table">
+                    <thead>
+                    <tr>
+                        <th>Ödev Adı</th>
+                        <th>Ders</th>
+                        <th>Sınıf</th>
+                        <th>Son Teslim Tarihi</th>
+                        <th>Durum</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for odev in son_odevler %}
+                        <tr>
+                            <td><strong>{{ odev.baslik|default:"-" }}</strong></td>
+                            <td>{{ odev.ders_ad|default:"-" }}</td>
+                            <td>{{ odev.sinif_ad|default:"-" }}</td>
+                            <td>{{ odev.son_teslim_tarihi|tr_tarih }}</td>
+                            <td>
+                                {% if odev.son_teslim_tarihi|sure_doldu %}
+                                    <span class="status-pill">Süresi Doldu</span>
+                                {% else %}
+                                    <span class="status-pill success">Teslime Açık</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-premium">Henüz ödev bulunmuyor.</div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-link">
+                <a href="{% url 'odevler' %}">Tüm Ödevleri Görüntüle →</a>
+            </div>
+        </div>
+
+        <div class="dash-box">
+            <div class="dash-box-head">
+                <div>
+                    <h2>Son Aktiviteler</h2>
+                    <p>Son teslimler ve sistem hareketleri.</p>
+                </div>
+
+                <a href="{% url 'teslimler' %}" class="see-all-link">Tümünü Gör</a>
+            </div>
+
+            <div class="activity-list-premium">
+                {% for teslim in son_teslimler %}
+                    <div class="activity-item-premium">
+                        <div class="activity-icon-premium" style="--bg:linear-gradient(135deg,#a855f7,#6d28d9);">⇧</div>
+                        <div>
+                            <strong>Ödev teslim edildi</strong>
+                            <span>
+                                {{ teslim.ogrenci_ad|default:"Öğrenci" }}
+                                "{{ teslim.odev_baslik|default:"Ödev" }}" teslimini yaptı.
+                            </span>
+                        </div>
+
+                        {% if teslim.puan is not None %}
+                            <small>{{ teslim.puan }}/100</small>
+                        {% else %}
+                            <small>Yeni</small>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="activity-item-premium">
+                        <div class="activity-icon-premium" style="--bg:linear-gradient(135deg,#a855f7,#6d28d9);">✓</div>
+                        <div>
+                            <strong>Sistem hazır</strong>
+                            <span>Henüz teslim aktivitesi yok. Yeni teslimler burada görünecek.</span>
+                        </div>
+                        <small>Aktif</small>
+                    </div>
+                {% endfor %}
+
+                <div class="activity-item-premium">
+                    <div class="activity-icon-premium" style="--bg:linear-gradient(135deg,#3b82f6,#1d4ed8);">📊</div>
+                    <div>
+                        <strong>Rapor sistemi hazır</strong>
+                        <span>Teslim, puan ve sınıf raporları sistemde görüntülenebilir.</span>
+                    </div>
+                    <small>Aktif</small>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="donutTooltip" class="donut-tooltip"></div>
+
+<script>
+    function toNumber(value) {
+        const parsed = Number(String(value || "0").replace(",", "."));
+        return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    const dateTarget = document.getElementById("dashboardDate");
+
+    if (dateTarget) {
+        const today = new Date();
+
+        dateTarget.textContent = today.toLocaleDateString("tr-TR", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            weekday: "long"
+        });
+    }
+
+    function drawRealLineChart() {
+        const svg = document.getElementById("realLineChart");
+
+        if (!svg) {
+            return;
+        }
+
+        const labels = svg.dataset.labels.split(",");
+        const values = svg.dataset.values.split(",").map(toNumber);
+        const maxValue = Math.max(1, ...values);
+        const width = 920;
+        const height = 280;
+        const left = 48;
+        const right = 20;
+        const top = 30;
+        const bottom = 42;
+        const chartWidth = width - left - right;
+        const chartHeight = height - top - bottom;
+
+        while (svg.lastChild && svg.lastChild.nodeName !== "defs") {
+            svg.removeChild(svg.lastChild);
+        }
+
+        function createSvg(name) {
+            return document.createElementNS("http://www.w3.org/2000/svg", name);
+        }
+
+        for (let i = 0; i <= 4; i++) {
+            const y = top + (chartHeight / 4) * i;
+            const line = createSvg("line");
+            line.setAttribute("class", "grid-line");
+            line.setAttribute("x1", left);
+            line.setAttribute("y1", y);
+            line.setAttribute("x2", width - right);
+            line.setAttribute("y2", y);
+            svg.appendChild(line);
+
+            const label = createSvg("text");
+            label.setAttribute("class", "axis-label");
+            label.setAttribute("x", 8);
+            label.setAttribute("y", y + 4);
+            label.textContent = Math.round(maxValue - (maxValue / 4) * i);
+            svg.appendChild(label);
+        }
+
+        const points = values.map(function (value, index) {
+            const x = left + (chartWidth / Math.max(1, values.length - 1)) * index;
+            const y = top + chartHeight - ((value / maxValue) * chartHeight);
+            return { x, y, value, label: labels[index] };
+        });
+
+        if (points.length > 0) {
+            const area = createSvg("path");
+            let areaD = "M " + points[0].x + " " + (top + chartHeight);
+            points.forEach(function (point) {
+                areaD += " L " + point.x + " " + point.y;
+            });
+            areaD += " L " + points[points.length - 1].x + " " + (top + chartHeight) + " Z";
+            area.setAttribute("class", "chart-area");
+            area.setAttribute("d", areaD);
+            svg.appendChild(area);
+
+            const path = createSvg("path");
+            const d = points.map(function (point, index) {
+                return (index === 0 ? "M " : " L ") + point.x + " " + point.y;
+            }).join("");
+            path.setAttribute("class", "chart-line");
+            path.setAttribute("d", d);
+            svg.appendChild(path);
+
+            points.forEach(function (point) {
+                const circle = createSvg("circle");
+                circle.setAttribute("class", "chart-point");
+                circle.setAttribute("cx", point.x);
+                circle.setAttribute("cy", point.y);
+                circle.setAttribute("r", 6);
+
+                const title = createSvg("title");
+                title.textContent = point.label + ": " + point.value;
+                circle.appendChild(title);
+
+                svg.appendChild(circle);
+
+                const valueText = createSvg("text");
+                valueText.setAttribute("class", "chart-point-label");
+                valueText.setAttribute("x", point.x);
+                valueText.setAttribute("y", point.y - 14);
+                valueText.textContent = point.value;
+                svg.appendChild(valueText);
+            });
+
+            points.forEach(function (point) {
+                const label = createSvg("text");
+                label.setAttribute("class", "axis-label");
+                label.setAttribute("x", point.x);
+                label.setAttribute("y", height - 12);
+                label.setAttribute("text-anchor", "middle");
+                label.textContent = point.label;
+                svg.appendChild(label);
+            });
+        }
+    }
+
+    function buildRealDonut() {
+        const donut = document.getElementById("realDonut");
+        const legend = document.getElementById("donutLegend");
+        const totalTarget = document.getElementById("donutTotal");
+        const tooltip = document.getElementById("donutTooltip");
+
+        if (!donut || !legend || !totalTarget || !tooltip) {
+            return;
+        }
+
+        const labels = donut.dataset.labels.split(",");
+        const values = donut.dataset.values.split(",").map(toNumber);
+        const colors = donut.dataset.colors.split(",");
+        const total = values.reduce(function (sum, value) {
+            return sum + value;
+        }, 0);
+
+        totalTarget.textContent = total;
+
+        legend.innerHTML = "";
+
+        let start = 0;
+        const segments = [];
+        const gradients = [];
+
+        values.forEach(function (value, index) {
+            const degree = total > 0 ? (value / total) * 360 : (360 / values.length);
+            const end = start + degree;
+            const color = colors[index] || "#8b3dff";
+
+            gradients.push(color + " " + start + "deg " + end + "deg");
+
+            segments.push({
+                label: labels[index],
+                value: value,
+                color: color,
+                start: start,
+                end: end,
+                percent: total > 0 ? ((value / total) * 100) : 0
+            });
+
+            const item = document.createElement("div");
+            item.className = "donut-item";
+            item.innerHTML =
+                '<span class="donut-item-left">' +
+                    '<i class="donut-color" style="--c:' + color + ';"></i>' +
+                    labels[index] +
+                '</span>' +
+                '<strong>' + value + ' • %' + (total > 0 ? ((value / total) * 100).toFixed(1) : "0.0") + '</strong>';
+
+            legend.appendChild(item);
+
+            start = end;
+        });
+
+        donut.style.background = "conic-gradient(" + gradients.join(",") + ")";
+
+        donut.addEventListener("mousemove", function (event) {
+            const rect = donut.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const dx = event.clientX - cx;
+            const dy = event.clientY - cy;
+
+            let angle = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+
+            if (angle < 0) {
+                angle += 360;
+            }
+
+            const segment = segments.find(function (item) {
+                return angle >= item.start && angle < item.end;
+            }) || segments[0];
+
+            if (!segment) {
+                return;
+            }
+
+            tooltip.style.display = "block";
+            tooltip.style.left = event.clientX + 14 + "px";
+            tooltip.style.top = event.clientY + 14 + "px";
+            tooltip.innerHTML =
+                segment.label + ": " + segment.value +
+                '<span>Oran: %' + segment.percent.toFixed(1) + '</span>';
+        });
+
+        donut.addEventListener("mouseleave", function () {
+            tooltip.style.display = "none";
+        });
+    }
+
+    drawRealLineChart();
+    buildRealDonut();
+</script>
+{% endblock %}

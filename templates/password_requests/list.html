@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% load app_extras %}
+
+{% block title %}Şifre Talepleri{% endblock %}
+
+{% block content %}
+<style>
+    .request-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .request-card {
+        position: relative;
+        overflow: hidden;
+        padding: 22px;
+        border-radius: 26px;
+        background:
+            radial-gradient(circle at top right, rgba(216, 180, 254, 0.14), transparent 34%),
+            linear-gradient(145deg, rgba(43, 25, 68, 0.96), rgba(18, 8, 31, 0.98));
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-soft);
+    }
+
+    .request-card.passive {
+        opacity: 0.72;
+    }
+
+    .request-card h3 {
+        margin: 12px 0 14px;
+        color: white;
+    }
+
+    .request-info {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .request-info div,
+    .activation-box {
+        padding: 12px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .request-info span,
+    .activation-box span {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    .request-info strong,
+    .activation-box strong {
+        color: white;
+        word-break: break-word;
+    }
+
+    .activation-box {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .copy-btn {
+        min-height: 38px;
+        padding: 0 12px;
+        border: 1px solid rgba(216, 180, 254, 0.25);
+        border-radius: 13px;
+        color: #f3e8ff;
+        background: rgba(168, 85, 247, 0.18);
+        font-weight: 950;
+        cursor: pointer;
+    }
+
+    .request-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .request-actions a {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        font-weight: 950;
+    }
+
+    @media (max-width: 1200px) {
+        .request-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 720px) {
+        .request-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <div>
+        <span class="page-label">Admin İşlemleri</span>
+        <h1>Şifre Talepleri</h1>
+        <p>Şifre yenileme isteyen kullanıcıları onaylayın veya reddedin.</p>
+    </div>
+
+    <div class="dashboard-hero-card">
+        <span>Bekleyen Talep</span>
+        <strong>{{ bekleyen_sayisi|default:"0" }}</strong>
+        <small>Onay bekleyen kullanıcılar</small>
+    </div>
+</div>
+
+<section class="request-grid">
+    {% for talep in talepler %}
+        <article class="request-card {% if talep.durum != 'BEKLIYOR' and talep.durum != 'ONAYLANDI' %}passive{% endif %}">
+            {% if talep.durum == "BEKLIYOR" %}
+                <span class="status-badge warning">Bekliyor</span>
+            {% elif talep.durum == "ONAYLANDI" %}
+                <span class="status-badge success">Onaylandı</span>
+            {% elif talep.durum == "REDDEDILDI" %}
+                <span class="status-badge danger">Reddedildi</span>
+            {% else %}
+                <span class="status-badge">Pasif</span>
+            {% endif %}
+
+            <h3>{{ talep.ad_soyad|default:"Kullanıcı" }}</h3>
+
+            <div class="request-info">
+                <div>
+                    <span>Rol</span>
+                    <strong>{{ talep.rol|rol_yaz }}</strong>
+                </div>
+                <div>
+                    <span>Giriş Numarası</span>
+                    <strong>{{ talep.giris_numarasi|default:"-" }}</strong>
+                </div>
+                <div>
+                    <span>Talep Tarihi</span>
+                    <strong>{{ talep.created_at|tr_tarih }}</strong>
+                </div>
+            </div>
+
+            {% if talep.durum == "ONAYLANDI" and talep.aktivasyon_kodu %}
+                <div class="activation-box">
+                    <div>
+                        <span>Aktivasyon Kodu</span>
+                        <strong id="code-{{ talep.id }}">{{ talep.aktivasyon_kodu }}</strong>
+                    </div>
+                    <button type="button" class="copy-btn" data-copy-target="code-{{ talep.id }}">Kopyala</button>
+                </div>
+            {% endif %}
+
+            {% if talep.durum == "BEKLIYOR" %}
+                <div class="request-actions">
+                    <a class="primary-btn" href="{% url 'sifre_talebi_onayla' talep.id %}">Onayla</a>
+                    <a class="danger-link" href="{% url 'sifre_talebi_reddet' talep.id %}">Reddet</a>
+                </div>
+            {% else %}
+                <div class="empty-state">Bu talep pasif durumda, işlem yapılamaz.</div>
+            {% endif %}
+        </article>
+    {% empty %}
+        <div class="empty-state wide-empty">Henüz şifre talebi yok.</div>
+    {% endfor %}
+</section>
+
+<script>
+    document.querySelectorAll("[data-copy-target]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const target = document.getElementById(button.dataset.copyTarget);
+            const text = target ? target.textContent.trim() : "";
+
+            if (!text) {
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(function () {
+                const oldText = button.textContent;
+                button.textContent = "Kopyalandı";
+                setTimeout(function () {
+                    button.textContent = oldText;
+                }, 1400);
+            });
+        });
+    });
+</script>
+{% endblock %}

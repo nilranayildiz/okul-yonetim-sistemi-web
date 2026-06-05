@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Ders Atamaları{% endblock %}
+
+{% block content %}
+<style>
+    .assignments-page {
+        display: grid;
+        gap: 18px;
+    }
+
+    .assignments-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 28px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at 92% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            radial-gradient(circle at 12% 92%, rgba(34, 197, 94, 0.10), transparent 30%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .assignments-hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -90px;
+        top: -100px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.22);
+    }
+
+    .assignments-hero > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .assignments-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.8px;
+    }
+
+    .assignments-hero p {
+        margin: 0;
+        color: #bca9df;
+        line-height: 1.55;
+        font-weight: 650;
+    }
+
+    .assignments-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .assignments-toolbar h2 {
+        margin: 0 0 6px;
+        color: white;
+        font-size: 23px;
+        letter-spacing: -0.4px;
+    }
+
+    .assignments-toolbar p {
+        margin: 0;
+        color: #bca9df;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .assignments-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .assignments-search input {
+        width: 330px;
+        height: 48px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(5, 2, 11, 0.82);
+        color: white;
+        outline: none;
+        padding: 0 15px;
+    }
+
+    .assignments-search input::placeholder {
+        color: #9f8ec8;
+    }
+
+    .assignments-search input:focus {
+        border-color: rgba(216, 180, 254, 0.58);
+        box-shadow: 0 0 0 4px rgba(139, 61, 255, 0.16);
+    }
+
+    .assignments-search button {
+        height: 48px;
+        border: 0;
+        border-radius: 16px;
+        padding: 0 18px;
+        color: white;
+        cursor: pointer;
+        font-weight: 950;
+        background: linear-gradient(135deg, #d8b4fe, #a855f7 45%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(139, 61, 255, 0.28);
+    }
+
+    .teacher-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        font-weight: 950;
+    }
+
+    .teacher-chip::before {
+        content: "🧑‍🏫";
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: rgba(139, 61, 255, 0.18);
+        border: 1px solid rgba(216, 180, 254, 0.20);
+    }
+
+    .assignment-mini-chip {
+        display: inline-flex;
+        min-height: 32px;
+        align-items: center;
+        padding: 0 11px;
+        border-radius: 999px;
+        color: #e9ddfb;
+        background: rgba(255, 255, 255, 0.065);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        font-weight: 900;
+    }
+
+    @media (max-width: 760px) {
+        .assignments-hero,
+        .assignments-toolbar {
+            display: grid;
+        }
+
+        .assignments-search {
+            display: grid;
+            grid-template-columns: 1fr auto;
+        }
+
+        .assignments-search input {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="assignments-page">
+    <div class="assignments-hero">
+        <div>
+            <span class="page-label">Ders Atamaları</span>
+            <h1>Ders Atamaları</h1>
+            <p>Öğretmenlerin hangi sınıfa hangi dersi vereceğini buradan yönetirsiniz.</p>
+        </div>
+
+        <a href="{% url 'ders_atama_ekle' %}" class="primary-btn">+ Yeni Atama</a>
+    </div>
+
+    <section class="panel-card">
+        <div class="assignments-toolbar">
+            <div>
+                <h2>Atama Listesi</h2>
+                <p>Öğretmen - sınıf - ders eşleşmeleri Firestore üzerinden listelenir.</p>
+            </div>
+
+            <form method="get" class="assignments-search">
+                <input type="text" name="arama" value="{{ arama }}" placeholder="Öğretmen, sınıf veya ders ara...">
+                <button type="submit">Ara</button>
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Öğretmen</th>
+                        <th>Öğretmen No</th>
+                        <th>Branş</th>
+                        <th>Sınıf</th>
+                        <th>Ders</th>
+                        <th>Durum</th>
+                        <th class="text-right">İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for atama in atamalar %}
+                        <tr>
+                            <td>
+                                <span class="teacher-chip">{{ atama.ogretmen_ad|default:"-" }}</span>
+                            </td>
+                            <td>{{ atama.ogretmen_no|default:"-" }}</td>
+                            <td>
+                                <span class="assignment-mini-chip">{{ atama.brans|default:"-" }}</span>
+                            </td>
+                            <td>
+                                <span class="assignment-mini-chip">{{ atama.sinif_ad|default:"-" }}</span>
+                            </td>
+                            <td>
+                                <span class="assignment-mini-chip">{{ atama.ders_ad|default:"-" }}</span>
+                            </td>
+                            <td>
+                                {% if atama.aktif_mi %}
+                                    <span class="status-badge success">Aktif</span>
+                                {% else %}
+                                    <span class="status-badge danger">Pasif</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right action-links">
+                                <a href="{% url 'ders_atama_duzenle' atama.id %}">Düzenle</a>
+                                <a
+                                    href="{% url 'ders_atama_sil' atama.id %}"
+                                    class="danger-link"
+                                    onclick="return confirm('Bu ders ataması silinsin mi?')"
+                                >
+                                    Sil
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="empty-row">
+                                Henüz ders ataması bulunmuyor.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

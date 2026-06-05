@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}{{ baslik }}{% endblock %}
+
+{% block content %}
+<style>
+    .class-form-page {
+        display: grid;
+        gap: 20px;
+    }
+
+    .class-form-hero,
+    .class-form-card {
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    .class-form-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 28px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at 90% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+    }
+
+    .class-form-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.8px;
+    }
+
+    .class-form-hero p {
+        margin: 0;
+        max-width: 720px;
+        color: #bca9df;
+        line-height: 1.55;
+        font-weight: 650;
+    }
+
+    .class-form-card {
+        max-width: 980px;
+        padding: 30px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at top right, rgba(168, 85, 247, 0.16), transparent 34%),
+            linear-gradient(145deg, rgba(45, 24, 70, 0.96), rgba(17, 8, 30, 0.98));
+    }
+
+    .class-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 240px;
+        gap: 18px;
+    }
+
+    .class-input-wrap {
+        display: grid;
+        gap: 10px;
+    }
+
+    .class-input-wrap label {
+        color: white;
+        font-size: 14px;
+        font-weight: 950;
+    }
+
+    .class-input-wrap input {
+        width: 100%;
+        height: 58px;
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        background: #0c0615;
+        color: white;
+        padding: 0 16px;
+        outline: none;
+        font-size: 17px;
+        font-weight: 900;
+        letter-spacing: 0.3px;
+        transition: 0.2s ease;
+    }
+
+    .class-input-wrap input::placeholder {
+        color: #9f8ec8;
+    }
+
+    .class-input-wrap input:focus {
+        border-color: rgba(216, 180, 254, 0.58);
+        box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.16);
+    }
+
+    .class-input-wrap small {
+        color: #b8a8d4;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .capacity-badge {
+        min-height: 58px;
+        display: grid;
+        place-items: center;
+        border-radius: 18px;
+        background: rgba(139, 61, 255, 0.16);
+        border: 1px solid rgba(216, 180, 254, 0.24);
+        color: white;
+        font-size: 25px;
+        font-weight: 1000;
+    }
+
+    .class-format-preview {
+        margin-top: 18px;
+        padding: 18px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: #d8cbed;
+    }
+
+    .class-format-preview .preview-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #c084fc, #9333ea 55%, #6d28d9);
+        color: white;
+        font-size: 22px;
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.28);
+    }
+
+    .class-format-preview strong {
+        display: block;
+        color: white;
+        margin-bottom: 4px;
+    }
+
+    .class-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .class-form-actions a,
+    .class-form-actions button {
+        min-height: 46px;
+        border-radius: 15px;
+        padding: 0 20px;
+        border: 0;
+        cursor: pointer;
+        font-weight: 950;
+        color: #fff;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s ease;
+    }
+
+    .class-form-actions a {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .class-form-actions button {
+        background: linear-gradient(135deg, #c084fc, #9333ea 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.30);
+    }
+
+    @media (max-width: 900px) {
+        .class-form-hero,
+        .class-form-grid,
+        .class-form-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .class-form-hero,
+        .class-form-card {
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        .class-form-actions a,
+        .class-form-actions button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="class-form-page">
+    <div class="class-form-hero">
+        <div>
+            <span class="page-label">Sınıf Yönetimi</span>
+            <h1>{{ baslik }}</h1>
+            <p>Sınıf adını ve kapasitesini belirleyin. Sistem adı otomatik olarak örneğin <strong>10/B</strong> formatına dönüştürür.</p>
+        </div>
+
+        <a href="{% url 'siniflar' %}" class="secondary-btn">Listeye Dön</a>
+    </div>
+
+    <section class="class-form-card">
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="aktif_mi" value="on">
+            <input type="hidden" name="aciklama" value="">
+
+            <div class="class-form-grid">
+                <div class="class-input-wrap">
+                    <label for="ad">Sınıf Adı</label>
+                    <input
+                        type="text"
+                        id="ad"
+                        name="ad"
+                        maxlength="5"
+                        placeholder="Örn: 10/B"
+                        value="{{ sinif.ad|default:'' }}"
+                        required
+                    >
+                    <small>En fazla iki rakam ve iki harf kullanılır. Örn: 9/A, 10/B, 11/C.</small>
+                </div>
+
+                <div class="class-input-wrap">
+                    <label for="kapasite">Sınıf Kapasitesi</label>
+                    <div class="capacity-badge" id="capacityPreview">{{ sinif.kapasite|default:"30" }}</div>
+                    <input
+                        type="number"
+                        id="kapasite"
+                        name="kapasite"
+                        min="1"
+                        max="50"
+                        value="{{ sinif.kapasite|default:'30' }}"
+                        required
+                    >
+                    <small>Varsayılan 30 gelir. En fazla 50 yapabilirsiniz.</small>
+                </div>
+            </div>
+
+            <div class="class-format-preview">
+                <div class="preview-icon">🏫</div>
+                <div>
+                    <strong>Otomatik formatlama ve kontenjan aktif</strong>
+                    <span>10b yazarsanız sistem bunu 10/B formatına çevirebilir. Kapasite sınıf kartında doluluk olarak görünür.</span>
+                </div>
+            </div>
+
+            <div class="class-form-actions">
+                <a href="{% url 'siniflar' %}">Vazgeç</a>
+                <button type="submit">{{ buton }}</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+    const sinifInput = document.getElementById("ad");
+    const kapasiteInput = document.getElementById("kapasite");
+    const capacityPreview = document.getElementById("capacityPreview");
+
+    function sinifFormatla(value) {
+        value = value.toUpperCase().replace(/[^0-9A-ZÇĞİÖŞÜ]/g, "");
+
+        let numbers = "";
+        let letters = "";
+
+        for (const ch of value) {
+            if (/[0-9]/.test(ch) && numbers.length < 2) {
+                numbers += ch;
+            } else if (/[A-ZÇĞİÖŞÜ]/.test(ch) && letters.length < 2) {
+                letters += ch;
+            }
+        }
+
+        if (numbers && letters) {
+            return numbers + "/" + letters;
+        }
+
+        return numbers + letters;
+    }
+
+    if (sinifInput) {
+        sinifInput.addEventListener("input", function () {
+            sinifInput.value = sinifFormatla(sinifInput.value);
+        });
+    }
+
+    if (kapasiteInput && capacityPreview) {
+        kapasiteInput.addEventListener("input", function () {
+            let value = parseInt(kapasiteInput.value || "30", 10);
+            value = Math.max(1, Math.min(value, 50));
+            capacityPreview.textContent = value;
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}{{ baslik }}{% endblock %}
+
+{% block content %}
+<style>
+    .assignment-form-page {
+        display: grid;
+        gap: 20px;
+    }
+
+    .assignment-form-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 28px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at 90% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            radial-gradient(circle at 8% 90%, rgba(34, 197, 94, 0.10), transparent 30%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .assignment-form-hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -90px;
+        top: -100px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.22);
+    }
+
+    .assignment-form-hero > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .assignment-form-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.8px;
+    }
+
+    .assignment-form-hero p {
+        margin: 0;
+        max-width: 760px;
+        color: #bca9df;
+        line-height: 1.55;
+        font-weight: 650;
+    }
+
+    .assignment-form-card {
+        padding: 30px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at top right, rgba(168, 85, 247, 0.16), transparent 34%),
+            linear-gradient(145deg, rgba(45, 24, 70, 0.96), rgba(17, 8, 30, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    .assignment-flow {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(220px, 1fr));
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .flow-card {
+        padding: 18px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .flow-icon {
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        color: white;
+        background: linear-gradient(135deg, #c084fc, #9333ea 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.28);
+        font-size: 22px;
+    }
+
+    .flow-card strong {
+        display: block;
+        color: white;
+        margin-bottom: 4px;
+    }
+
+    .flow-card span {
+        color: #bca9df;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .assignment-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(260px, 1fr));
+        gap: 22px;
+    }
+
+    .assignment-form-group {
+        display: grid;
+        gap: 9px;
+    }
+
+    .assignment-form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .assignment-form-group label {
+        color: white;
+        font-size: 14px;
+        font-weight: 950;
+    }
+
+    .assignment-form-group select {
+        width: 100%;
+        min-height: 56px;
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        background: #0c0615;
+        color: white;
+        padding: 0 16px;
+        outline: none;
+        font-size: 15px;
+        font-weight: 800;
+        transition: 0.2s ease;
+    }
+
+    .assignment-form-group select:focus {
+        border-color: rgba(216, 180, 254, 0.58);
+        box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.16);
+    }
+
+    .assignment-form-group select option {
+        background: #1b102b;
+        color: white;
+    }
+
+    .assignment-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .assignment-form-actions a,
+    .assignment-form-actions button {
+        min-height: 46px;
+        border-radius: 15px;
+        padding: 0 20px;
+        border: 0;
+        cursor: pointer;
+        font-weight: 950;
+        color: #fff;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s ease;
+    }
+
+    .assignment-form-actions a {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .assignment-form-actions button {
+        background: linear-gradient(135deg, #c084fc, #9333ea 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.30);
+    }
+
+    .assignment-form-actions a:hover,
+    .assignment-form-actions button:hover {
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 1100px) {
+        .assignment-flow {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .assignment-form-hero {
+            display: grid;
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        .assignment-form-card {
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        .assignment-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .assignment-form-group.full {
+            grid-column: auto;
+        }
+
+        .assignment-form-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .assignment-form-actions a,
+        .assignment-form-actions button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="assignment-form-page">
+    <div class="assignment-form-hero">
+        <div>
+            <span class="page-label">Ders Ataması</span>
+            <h1>{{ baslik }}</h1>
+            <p>Bir öğretmeni seçip hangi sınıfa hangi dersi vereceğini belirleyin.</p>
+        </div>
+
+        <a href="{% url 'ders_atamalari' %}" class="secondary-btn">Listeye Dön</a>
+    </div>
+
+    <section class="assignment-form-card">
+        <div class="assignment-flow">
+            <div class="flow-card">
+                <div class="flow-icon">🧑‍🏫</div>
+                <div>
+                    <strong>Öğretmen</strong>
+                    <span>Dersi verecek öğretmeni seçin.</span>
+                </div>
+            </div>
+
+            <div class="flow-card">
+                <div class="flow-icon">🏫</div>
+                <div>
+                    <strong>Sınıf</strong>
+                    <span>Atamanın yapılacağı sınıfı belirleyin.</span>
+                </div>
+            </div>
+
+            <div class="flow-card">
+                <div class="flow-icon">📘</div>
+                <div>
+                    <strong>Ders</strong>
+                    <span>Öğretmen ve sınıfa bağlanacak dersi seçin.</span>
+                </div>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="aktif_mi" value="on">
+
+            <div class="assignment-form-grid">
+                <div class="assignment-form-group">
+                    <label for="ogretmen_id">Öğretmen</label>
+                    <select id="ogretmen_id" name="ogretmen_id" required>
+                        <option value="">Öğretmen seçin</option>
+                        {% for ogretmen in ogretmenler %}
+                            <option value="{{ ogretmen.id }}" {% if atama.ogretmen_id == ogretmen.id %}selected{% endif %}>
+                                {{ ogretmen.ad_soyad }}{% if ogretmen.ogretmen_no %} / No: {{ ogretmen.ogretmen_no }}{% endif %}{% if ogretmen.brans %} / {{ ogretmen.brans }}{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="assignment-form-group">
+                    <label for="sinif_id">Sınıf</label>
+                    <select id="sinif_id" name="sinif_id" required>
+                        <option value="">Sınıf seçin</option>
+                        {% for sinif in siniflar %}
+                            <option value="{{ sinif.id }}" {% if atama.sinif_id == sinif.id %}selected{% endif %}>
+                                {{ sinif.ad }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="assignment-form-group full">
+                    <label for="ders_id">Ders</label>
+                    <select id="ders_id" name="ders_id" required>
+                        <option value="">Ders seçin</option>
+                        {% for ders in dersler %}
+                            <option value="{{ ders.id }}" {% if atama.ders_id == ders.id %}selected{% endif %}>
+                                {{ ders.ad }}{% if ders.kod %} / {{ ders.kod }}{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="assignment-form-actions">
+                <a href="{% url 'ders_atamalari' %}">Vazgeç</a>
+                <button type="submit">{{ buton }}</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

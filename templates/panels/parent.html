@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}Veli Paneli{% endblock %}
+
+{% block content %}
+<style>
+    .role-page {
+        display: grid;
+        gap: 18px;
+    }
+
+    .role-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 30px;
+        border-radius: 32px;
+        background:
+            radial-gradient(circle at 92% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            radial-gradient(circle at 10% 92%, rgba(245, 158, 11, 0.12), transparent 30%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .role-hero::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -100px;
+        top: -115px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.22);
+    }
+
+    .role-hero > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .role-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 40px;
+        line-height: 1.05;
+        letter-spacing: -0.9px;
+    }
+
+    .role-hero p {
+        margin: 0;
+        max-width: 780px;
+        color: #bca9df;
+        line-height: 1.6;
+        font-weight: 650;
+    }
+
+    .role-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .role-stat-card {
+        min-height: 132px;
+        padding: 20px;
+        border-radius: 25px;
+        background:
+            radial-gradient(circle at top right, rgba(180, 77, 255, 0.20), transparent 36%),
+            linear-gradient(145deg, rgba(27, 15, 51, 0.94), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.26);
+    }
+
+    .role-stat-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        color: white;
+        background: rgba(139, 61, 255, 0.22);
+        border: 1px solid rgba(216, 180, 254, 0.20);
+        font-size: 20px;
+    }
+
+    .role-stat-card span {
+        display: block;
+        margin-top: 12px;
+        color: #d8cbed;
+        font-size: 13px;
+        font-weight: 850;
+    }
+
+    .role-stat-card strong {
+        display: block;
+        margin-top: 8px;
+        color: white;
+        font-size: 30px;
+        line-height: 1;
+        letter-spacing: -0.5px;
+    }
+
+    .role-stat-card small {
+        display: block;
+        margin-top: 7px;
+        color: #bca9df;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .role-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.9fr;
+        gap: 18px;
+    }
+
+    .role-card {
+        padding: 24px;
+        border-radius: 28px;
+        background:
+            radial-gradient(circle at top right, rgba(168, 85, 247, 0.16), transparent 34%),
+            linear-gradient(145deg, rgba(45, 24, 70, 0.96), rgba(17, 8, 30, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.30);
+    }
+
+    .role-card-head {
+        margin-bottom: 18px;
+    }
+
+    .role-card-head h2 {
+        margin: 0 0 7px;
+        color: white;
+        font-size: 24px;
+        letter-spacing: -0.4px;
+    }
+
+    .role-card-head p {
+        margin: 0;
+        color: #bca9df;
+        line-height: 1.5;
+        font-size: 13px;
+    }
+
+    .premium-activity-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .premium-activity-item {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        gap: 13px;
+        align-items: center;
+        padding: 14px;
+        border-radius: 19px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .premium-activity-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        color: white;
+        background: linear-gradient(135deg, #f59e0b, #a855f7 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(245, 158, 11, 0.18);
+    }
+
+    .premium-activity-item strong {
+        display: block;
+        color: white;
+        margin-bottom: 4px;
+    }
+
+    .premium-activity-item span,
+    .premium-activity-item small {
+        display: block;
+        color: #bca9df;
+        line-height: 1.45;
+        font-size: 13px;
+    }
+
+    @media (max-width: 1200px) {
+        .role-stat-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .role-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 760px) {
+        .role-hero {
+            display: grid;
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        .role-stat-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="role-page">
+    <div class="role-hero">
+        <div>
+            <span class="page-label">Veli Alanı</span>
+            <h1>Veli Paneli</h1>
+            <p>Çocuğunuzun ödevlerini, teslimlerini, notlarını ve öğretmen açıklamalarını görüntüleyebilirsiniz.</p>
+        </div>
+    </div>
+
+    <div class="role-stat-grid">
+        <div class="role-stat-card">
+            <div class="role-stat-icon">🎓</div>
+            <span>Öğrenci</span>
+            <strong>{{ ogrenci_adi|default:"-" }}</strong>
+            <small>{{ sinif_adi|default:"-" }}</small>
+        </div>
+
+        <div class="role-stat-card">
+            <div class="role-stat-icon">📝</div>
+            <span>Aktif Ödev</span>
+            <strong>{{ toplam_odev|default:"0" }}</strong>
+            <small>Çocuğunuza verilen ödev</small>
+        </div>
+
+        <div class="role-stat-card">
+            <div class="role-stat-icon">📦</div>
+            <span>Teslim</span>
+            <strong>{{ toplam_teslim|default:"0" }}</strong>
+            <small>Yapılan teslim</small>
+        </div>
+
+        <div class="role-stat-card">
+            <div class="role-stat-icon">⭐</div>
+            <span>Notlanan</span>
+            <strong>{{ notlanan|default:"0" }}</strong>
+            <small>Puan verilen teslim</small>
+        </div>
+    </div>
+
+    <div class="role-grid">
+        <section class="role-card">
+            <div class="role-card-head">
+                <h2>Çocuğumun Ödevleri</h2>
+                <p>Öğretmenler tarafından verilen ödevler.</p>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ödev</th>
+                            <th>Ders</th>
+                            <th>Öğretmen</th>
+                            <th>Son Teslim</th>
+                            <th>Teslim Durumu</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in odev_durumlari %}
+                            <tr>
+                                <td><strong>{{ item.odev.baslik }}</strong></td>
+                                <td>{{ item.odev.ders_ad }}</td>
+                                <td>{{ item.odev.ogretmen_ad }}</td>
+                                <td>{{ item.odev.son_teslim_tarihi }}</td>
+                                <td>
+                                    {% if item.teslim %}
+                                        <span class="status-badge success">{{ item.teslim.durum }}</span>
+                                    {% else %}
+                                        <span class="status-badge warning">Henüz Teslim Edilmedi</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-row">Ödev bulunmuyor.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="role-card">
+            <div class="role-card-head">
+                <h2>Not ve Öğretmen Açıklamaları</h2>
+                <p>Çocuğunuzun teslimlerine verilen puanlar ve geri bildirimler.</p>
+            </div>
+
+            <div class="premium-activity-list">
+                {% for teslim in teslimler %}
+                    <div class="premium-activity-item">
+                        <div class="premium-activity-icon">⭐</div>
+                        <div>
+                            <strong>{{ teslim.odev_baslik }}</strong>
+                            <span>{{ teslim.ders_ad }} • {{ teslim.durum }}</span>
+
+                            {% if teslim.puan is not None %}
+                                <small>Not: {{ teslim.puan }}/100</small>
+                            {% else %}
+                                <small>Henüz not verilmedi</small>
+                            {% endif %}
+
+                            {% if teslim.ogretmen_notu %}
+                                <small>Öğretmen Notu: {{ teslim.ogretmen_notu }}</small>
+                            {% else %}
+                                <small>Öğretmen notu henüz yok.</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">Henüz teslim bulunmuyor.</div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

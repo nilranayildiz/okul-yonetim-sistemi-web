@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}Öğretmen Paneli{% endblock %}
+
+{% block content %}
+<style>
+    .role-page {
+        display: grid;
+        gap: 18px;
+    }
+
+    .role-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 30px;
+        border-radius: 32px;
+        background:
+            radial-gradient(circle at 92% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            radial-gradient(circle at 10% 92%, rgba(59, 130, 246, 0.12), transparent 30%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .role-hero::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -100px;
+        top: -115px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.22);
+    }
+
+    .role-hero > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .role-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 40px;
+        line-height: 1.05;
+        letter-spacing: -0.9px;
+    }
+
+    .role-hero p {
+        margin: 0;
+        max-width: 760px;
+        color: #bca9df;
+        line-height: 1.6;
+        font-weight: 650;
+    }
+
+    .role-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .role-stat-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 132px;
+        padding: 20px;
+        border-radius: 25px;
+        background:
+            radial-gradient(circle at top right, rgba(180, 77, 255, 0.20), transparent 36%),
+            linear-gradient(145deg, rgba(27, 15, 51, 0.94), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.26);
+    }
+
+    .role-stat-card::after {
+        content: "";
+        position: absolute;
+        width: 90px;
+        height: 90px;
+        right: -30px;
+        top: -30px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.20);
+    }
+
+    .role-stat-icon,
+    .role-stat-card span,
+    .role-stat-card strong,
+    .role-stat-card small {
+        position: relative;
+        z-index: 2;
+        display: block;
+    }
+
+    .role-stat-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        color: white;
+        background: rgba(139, 61, 255, 0.22);
+        border: 1px solid rgba(216, 180, 254, 0.20);
+        font-size: 20px;
+    }
+
+    .role-stat-card span {
+        margin-top: 12px;
+        color: #d8cbed;
+        font-size: 13px;
+        font-weight: 850;
+    }
+
+    .role-stat-card strong {
+        margin-top: 8px;
+        color: white;
+        font-size: 30px;
+        line-height: 1;
+        letter-spacing: -0.5px;
+    }
+
+    .role-stat-card small {
+        margin-top: 7px;
+        color: #bca9df;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .role-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.9fr;
+        gap: 18px;
+    }
+
+    .role-card {
+        padding: 24px;
+        border-radius: 28px;
+        background:
+            radial-gradient(circle at top right, rgba(168, 85, 247, 0.16), transparent 34%),
+            linear-gradient(145deg, rgba(45, 24, 70, 0.96), rgba(17, 8, 30, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.30);
+    }
+
+    .role-card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .role-card-head h2 {
+        margin: 0 0 7px;
+        color: white;
+        font-size: 24px;
+        letter-spacing: -0.4px;
+    }
+
+    .role-card-head p {
+        margin: 0;
+        color: #bca9df;
+        line-height: 1.5;
+        font-size: 13px;
+    }
+
+    .premium-activity-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .premium-activity-item {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        gap: 13px;
+        align-items: center;
+        padding: 14px;
+        border-radius: 19px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .premium-activity-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        color: white;
+        background: linear-gradient(135deg, #c084fc, #9333ea 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.24);
+    }
+
+    .premium-activity-item strong {
+        display: block;
+        color: white;
+        margin-bottom: 4px;
+    }
+
+    .premium-activity-item span,
+    .premium-activity-item small {
+        display: block;
+        color: #bca9df;
+        line-height: 1.45;
+        font-size: 13px;
+    }
+
+    @media (max-width: 1200px) {
+        .role-stat-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .role-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 760px) {
+        .role-hero {
+            display: grid;
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        .role-stat-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="role-page">
+    <div class="role-hero">
+        <div>
+            <span class="page-label">Öğretmen Alanı</span>
+            <h1>Öğretmen Paneli</h1>
+            <p>Kendi ders atamalarınıza ödev verin ve gelen teslimleri premium panelden kontrol edin.</p>
+        </div>
+
+        <a href="{% url 'odev_ekle' %}" class="primary-btn">+ Yeni Ödev Ver</a>
+    </div>
+
+    <div class="role-stat-grid">
+        <div class="role-stat-card">
+            <div class="role-stat-icon">🧩</div>
+            <span>Ders Atamam</span>
+            <strong>{{ toplam_atama|default:"0" }}</strong>
+            <small>Size bağlı sınıf/ders</small>
+        </div>
+
+        <div class="role-stat-card">
+            <div class="role-stat-icon">📝</div>
+            <span>Ödevim</span>
+            <strong>{{ toplam_odev|default:"0" }}</strong>
+            <small>Verdiğiniz ödevler</small>
+        </div>
+
+        <div class="role-stat-card">
+            <div class="role-stat-icon">📦</div>
+            <span>Teslim</span>
+            <strong>{{ toplam_teslim|default:"0" }}</strong>
+            <small>Size gelen teslimler</small>
+        </div>
+
+        <div class="role-stat-card">
+            <div class="role-stat-icon">⏳</div>
+            <span>Kontrol Bekleyen</span>
+            <strong>{{ kontrol_bekleyen|default:"0" }}</strong>
+            <small>Not bekleyen teslim</small>
+        </div>
+    </div>
+
+    <div class="role-grid">
+        <section class="role-card">
+            <div class="role-card-head">
+                <div>
+                    <h2>Son Ödevlerim</h2>
+                    <p>En son oluşturduğunuz ödevler.</p>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ödev</th>
+                            <th>Sınıf</th>
+                            <th>Ders</th>
+                            <th>Son Teslim</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for odev in odevler %}
+                            <tr>
+                                <td><strong>{{ odev.baslik }}</strong></td>
+                                <td>{{ odev.atama.sinif.ad }}</td>
+                                <td>{{ odev.atama.ders.ad }}</td>
+                                <td>{{ odev.son_teslim_tarihi|date:"d.m.Y H:i" }}</td>
+                                <td><span class="status-badge">{{ odev.get_durum_display }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-row">Henüz ödev vermediniz.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="role-card">
+            <div class="role-card-head">
+                <div>
+                    <h2>Son Teslimler</h2>
+                    <p>Öğrencilerden gelen teslimler.</p>
+                </div>
+            </div>
+
+            <div class="premium-activity-list">
+                {% for teslim in teslimler %}
+                    <div class="premium-activity-item">
+                        <div class="premium-activity-icon">📦</div>
+                        <div>
+                            <strong>{{ teslim.ogrenci.profil.user.get_full_name }}</strong>
+                            <span>{{ teslim.odev.baslik }}</span>
+                            <small>{{ teslim.get_durum_display }}{% if teslim.puan %} • {{ teslim.puan }}/100{% endif %}</small>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">Henüz teslim yok.</div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

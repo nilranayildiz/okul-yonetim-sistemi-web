@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block title %}Kullanıcılar{% endblock %}
+
+{% block content %}
+<style>
+    .users-page {
+        display: grid;
+        gap: 18px;
+    }
+
+    .users-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 28px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at 92% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+    }
+
+    .users-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.8px;
+    }
+
+    .users-hero p {
+        margin: 0;
+        color: #bca9df;
+        line-height: 1.55;
+        font-weight: 650;
+    }
+
+    .users-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .users-toolbar h2 {
+        margin: 0 0 6px;
+        color: white;
+        font-size: 23px;
+        letter-spacing: -0.4px;
+    }
+
+    .users-toolbar p {
+        margin: 0;
+        color: #bca9df;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .users-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .role-filter-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 0 0 18px;
+    }
+
+    .role-filter-tabs a {
+        min-height: 42px;
+        padding: 0 16px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #f3e8ff;
+        font-weight: 950;
+        background: rgba(139, 61, 255, 0.14);
+        border: 1px solid rgba(216, 180, 254, 0.18);
+    }
+
+    .role-filter-tabs a.active {
+        color: white;
+        background: linear-gradient(135deg, #c084fc, #9333ea 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.28);
+    }
+
+    .users-search input {
+        width: 320px;
+        height: 48px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(5, 2, 11, 0.82);
+        color: white;
+        outline: none;
+        padding: 0 15px;
+    }
+
+    .users-search input::placeholder {
+        color: #9f8ec8;
+    }
+
+    .users-search input:focus {
+        border-color: rgba(216, 180, 254, 0.58);
+        box-shadow: 0 0 0 4px rgba(139, 61, 255, 0.16);
+    }
+
+    .users-search button {
+        height: 48px;
+        border: 0;
+        border-radius: 16px;
+        padding: 0 18px;
+        color: white;
+        cursor: pointer;
+        font-weight: 950;
+        background: linear-gradient(135deg, #d8b4fe, #a855f7 45%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(139, 61, 255, 0.28);
+    }
+
+    .users-card-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .user-premium-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 290px;
+        padding: 20px;
+        border-radius: 26px;
+        background:
+            radial-gradient(circle at top right, rgba(180, 77, 255, 0.20), transparent 34%),
+            linear-gradient(145deg, rgba(26, 14, 50, 0.94), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 24px 65px rgba(0, 0, 0, 0.26);
+        transition: 0.22s ease;
+    }
+
+    .user-premium-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(216, 180, 254, 0.30);
+    }
+
+    .user-premium-card::after {
+        content: "";
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        right: -52px;
+        top: -52px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.20);
+    }
+
+    .user-premium-top {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .user-premium-avatar {
+        width: 58px;
+        height: 58px;
+        flex: 0 0 58px;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-weight: 1000;
+        font-size: 21px;
+        background: linear-gradient(135deg, #d8b4fe, #9333ea 55%, #5b21b6);
+        box-shadow: 0 18px 38px rgba(139, 61, 255, 0.34);
+    }
+
+    .user-premium-top h3 {
+        margin: 0 0 8px;
+        color: white;
+        font-size: 18px;
+        letter-spacing: -0.2px;
+    }
+
+    .user-info-grid {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        gap: 10px;
+    }
+
+    .user-info-box {
+        padding: 12px;
+        border-radius: 17px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.085);
+    }
+
+    .user-info-box span {
+        display: block;
+        margin-bottom: 5px;
+        color: #bca9df;
+        font-size: 12px;
+        font-weight: 850;
+    }
+
+    .user-info-box strong {
+        display: block;
+        color: white;
+        font-size: 14px;
+        line-height: 1.35;
+        word-break: break-word;
+    }
+
+    .success-text {
+        color: #bbf7d0 !important;
+    }
+
+    .danger-text {
+        color: #fecdd3 !important;
+    }
+
+    .user-actions {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .user-actions a {
+        flex: 1;
+        min-height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        color: #f3e8ff;
+        font-weight: 950;
+        font-size: 13px;
+        background: rgba(139, 61, 255, 0.18);
+        border: 1px solid rgba(216, 180, 254, 0.20);
+        transition: 0.18s ease;
+    }
+
+    .user-actions a:hover {
+        transform: translateY(-2px);
+        border-color: rgba(216, 180, 254, 0.38);
+    }
+
+    .user-actions .danger-link {
+        background: rgba(239, 68, 68, 0.14);
+        border-color: rgba(239, 68, 68, 0.26);
+        color: #fecdd3;
+    }
+
+    .wide-empty {
+        grid-column: 1 / -1;
+        min-height: 180px;
+        border-radius: 24px;
+        display: grid;
+        place-items: center;
+        color: #bca9df;
+        font-weight: 900;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px dashed rgba(216, 180, 254, 0.22);
+    }
+
+    @media (max-width: 1300px) {
+        .users-card-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 760px) {
+        .users-hero,
+        .users-toolbar {
+            display: grid;
+        }
+
+        .users-search {
+            display: grid;
+            grid-template-columns: 1fr auto;
+        }
+
+        .role-filter-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .users-search input {
+            width: 100%;
+        }
+
+        .users-card-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .user-actions {
+            display: grid;
+        }
+    }
+</style>
+
+<div class="users-page">
+    <div class="users-hero">
+        <div>
+            <span class="page-label">Firebase Kullanıcıları</span>
+            <h1>Kullanıcılar</h1>
+            <p>Öğretmen, öğrenci ve veli hesapları Firestore üzerinden yönetilir.</p>
+        </div>
+
+        <a href="{% url 'kullanici_ekle' %}" class="primary-btn">+ Yeni Kullanıcı</a>
+    </div>
+
+    <section class="panel-card">
+        <div class="users-toolbar">
+            <div>
+                <h2>Kullanıcı Kartları</h2>
+                <p>Her kullanıcı kendi giriş numarası ile sisteme giriş yapar.</p>
+            </div>
+
+            <form method="get" class="users-search">
+                {% if rol_filtre %}
+                    <input type="hidden" name="rol" value="{{ rol_filtre }}">
+                {% endif %}
+                <input type="text" name="arama" value="{{ arama }}" placeholder="Ad, numara veya telefon ara...">
+                <button type="submit">Ara</button>
+            </form>
+        </div>
+
+        <div class="role-filter-tabs">
+            <a href="{% url 'kullanicilar' %}{% if arama %}?arama={{ arama }}{% endif %}" class="{% if not rol_filtre %}active{% endif %}">Tümü</a>
+            <a href="{% url 'kullanicilar' %}?rol=OGRETMEN{% if arama %}&arama={{ arama }}{% endif %}" class="{% if rol_filtre == 'OGRETMEN' %}active{% endif %}">Öğretmen</a>
+            <a href="{% url 'kullanicilar' %}?rol=OGRENCI{% if arama %}&arama={{ arama }}{% endif %}" class="{% if rol_filtre == 'OGRENCI' %}active{% endif %}">Öğrenci</a>
+            <a href="{% url 'kullanicilar' %}?rol=VELI{% if arama %}&arama={{ arama }}{% endif %}" class="{% if rol_filtre == 'VELI' %}active{% endif %}">Veli</a>
+        </div>
+
+        <div class="users-card-grid">
+            {% for item in kullanicilar %}
+                <article class="user-premium-card">
+                    <div class="user-premium-top">
+                        <div class="user-premium-avatar">
+                            {{ item.ad_soyad|first|default:"K"|upper }}
+                        </div>
+
+                        <div>
+                            <h3>{{ item.ad_soyad }}</h3>
+                            <span class="status-badge">{{ item.rol }}</span>
+                        </div>
+                    </div>
+
+                    <div class="user-info-grid">
+                        <div class="user-info-box">
+                            <span>Giriş Numarası</span>
+                            <strong>{{ item.giris_numarasi }}</strong>
+                        </div>
+
+                        <div class="user-info-box">
+                            <span>Detay</span>
+                            <strong>{{ item.detay }}</strong>
+                        </div>
+
+                        <div class="user-info-box">
+                            <span>Telefon</span>
+                            <strong>{{ item.telefon|default:"Zorunlu değil" }}</strong>
+                        </div>
+
+                        <div class="user-info-box">
+                            <span>Durum</span>
+                            {% if item.aktif_mi %}
+                                <strong class="success-text">Aktif</strong>
+                            {% else %}
+                                <strong class="danger-text">Pasif</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="user-actions">
+                        <a href="{% url 'kullanici_duzenle' item.id %}">Düzenle / Şifre</a>
+                        <a
+                            href="{% url 'kullanici_sil' item.id %}"
+                            class="danger-link"
+                            onclick="return confirm('Bu kullanıcı silinsin mi?')"
+                        >
+                            Sil
+                        </a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="wide-empty">
+                    Henüz kullanıcı bulunmuyor.
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

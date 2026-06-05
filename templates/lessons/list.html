@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Dersler{% endblock %}
+
+{% block content %}
+<style>
+    .lessons-page {
+        display: grid;
+        gap: 18px;
+    }
+
+    .lessons-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 28px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at 92% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            radial-gradient(circle at 10% 90%, rgba(59, 130, 246, 0.12), transparent 28%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .lessons-hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -90px;
+        top: -100px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.22);
+    }
+
+    .lessons-hero > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .lessons-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.8px;
+    }
+
+    .lessons-hero p {
+        margin: 0;
+        color: #bca9df;
+        line-height: 1.55;
+        font-weight: 650;
+    }
+
+    .lessons-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .lessons-toolbar h2 {
+        margin: 0 0 6px;
+        color: white;
+        font-size: 23px;
+        letter-spacing: -0.4px;
+    }
+
+    .lessons-toolbar p {
+        margin: 0;
+        color: #bca9df;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .lessons-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .lessons-search input {
+        width: 270px;
+        height: 48px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(5, 2, 11, 0.82);
+        color: white;
+        outline: none;
+        padding: 0 15px;
+    }
+
+    .lessons-search input::placeholder {
+        color: #9f8ec8;
+    }
+
+    .lessons-search input:focus {
+        border-color: rgba(216, 180, 254, 0.58);
+        box-shadow: 0 0 0 4px rgba(139, 61, 255, 0.16);
+    }
+
+    .lessons-search button {
+        height: 48px;
+        border: 0;
+        border-radius: 16px;
+        padding: 0 18px;
+        color: white;
+        cursor: pointer;
+        font-weight: 950;
+        background: linear-gradient(135deg, #d8b4fe, #a855f7 45%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(139, 61, 255, 0.28);
+    }
+
+    .lesson-name-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        font-weight: 950;
+    }
+
+    .lesson-name-chip::before {
+        content: "📘";
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: rgba(59, 130, 246, 0.16);
+        border: 1px solid rgba(96, 165, 250, 0.24);
+        box-shadow: 0 12px 28px rgba(59, 130, 246, 0.12);
+    }
+
+    .lesson-code {
+        display: inline-flex;
+        min-height: 32px;
+        align-items: center;
+        padding: 0 11px;
+        border-radius: 999px;
+        color: #d8b4fe;
+        background: rgba(139, 61, 255, 0.14);
+        border: 1px solid rgba(216, 180, 254, 0.18);
+        font-weight: 900;
+    }
+
+    @media (max-width: 760px) {
+        .lessons-hero,
+        .lessons-toolbar {
+            display: grid;
+        }
+
+        .lessons-search {
+            display: grid;
+            grid-template-columns: 1fr auto;
+        }
+
+        .lessons-search input {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="lessons-page">
+    <div class="lessons-hero">
+        <div>
+            <span class="page-label">Yönetim</span>
+            <h1>Dersler</h1>
+            <p>Okulda okutulan dersleri premium yönetim ekranından düzenleyebilirsiniz.</p>
+        </div>
+
+        <a href="{% url 'ders_ekle' %}" class="primary-btn">+ Yeni Ders</a>
+    </div>
+
+    <section class="panel-card">
+        <div class="lessons-toolbar">
+            <div>
+                <h2>Ders Listesi</h2>
+                <p>Aktif veya pasif tüm dersler.</p>
+            </div>
+
+            <form method="get" class="lessons-search">
+                <input type="text" name="arama" value="{{ arama }}" placeholder="Ders ara...">
+                <button type="submit">Ara</button>
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ders Adı</th>
+                        <th>Ders Kodu</th>
+                        <th>Durum</th>
+                        <th class="text-right">İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for ders in dersler %}
+                        <tr>
+                            <td>
+                                <span class="lesson-name-chip">{{ ders.ad }}</span>
+                            </td>
+                            <td>
+                                <span class="lesson-code">{{ ders.kod|default:"-" }}</span>
+                            </td>
+                            <td>
+                                {% if ders.aktif_mi %}
+                                    <span class="status-badge success">Aktif</span>
+                                {% else %}
+                                    <span class="status-badge danger">Pasif</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right action-links">
+                                <a href="{% url 'ders_duzenle' ders.id %}">Düzenle</a>
+                                <a
+                                    href="{% url 'ders_sil' ders.id %}"
+                                    class="danger-link"
+                                    onclick="return confirm('Bu dersi silmek istediğinize emin misiniz?')"
+                                >
+                                    Sil
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty-row">Henüz ders kaydı bulunmuyor.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

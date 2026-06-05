@@ -1,0 +1,544 @@
+{% extends "base.html" %}
+
+{% block title %}Sınıflar{% endblock %}
+
+{% block content %}
+<style>
+    .classes-page {
+        display: grid;
+        gap: 18px;
+    }
+
+    .classes-hero,
+    .classes-toolbar,
+    .class-card {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+    }
+
+    .classes-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 28px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at 92% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+    }
+
+    .classes-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.8px;
+    }
+
+    .classes-hero p,
+    .classes-toolbar p,
+    .class-muted {
+        color: #bca9df;
+        line-height: 1.55;
+        font-weight: 650;
+    }
+
+    .classes-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 18px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.055);
+    }
+
+    .classes-toolbar h2 {
+        margin: 0 0 6px;
+        color: white;
+        font-size: 23px;
+        letter-spacing: -0.4px;
+    }
+
+    .classes-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .classes-search input {
+        width: 270px;
+        height: 48px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(5, 2, 11, 0.82);
+        color: white;
+        outline: none;
+        padding: 0 15px;
+    }
+
+    .classes-search button {
+        height: 48px;
+        border: 0;
+        border-radius: 16px;
+        padding: 0 18px;
+        color: white;
+        cursor: pointer;
+        font-weight: 950;
+        background: linear-gradient(135deg, #d8b4fe, #a855f7 45%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(139, 61, 255, 0.28);
+    }
+
+    .classes-card-grid {
+        position: relative;
+        min-height: 1px;
+    }
+
+    .class-card {
+        position: relative;
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        overflow: hidden;
+        padding: 20px;
+        border-radius: 26px;
+        background:
+            radial-gradient(circle at top right, rgba(180, 77, 255, 0.20), transparent 34%),
+            linear-gradient(145deg, rgba(26, 14, 50, 0.94), rgba(10, 5, 22, 0.98));
+    }
+
+    .class-card::after {
+        content: "";
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        right: -60px;
+        top: -60px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.18);
+    }
+
+    .class-card > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .class-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .class-icon {
+        width: 56px;
+        height: 56px;
+        flex: 0 0 56px;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-size: 24px;
+        background: linear-gradient(135deg, #d8b4fe, #9333ea 55%, #5b21b6);
+        box-shadow: 0 18px 38px rgba(139, 61, 255, 0.34);
+    }
+
+    .class-title {
+        min-width: 0;
+    }
+
+    .class-title h3 {
+        margin: 0 0 6px;
+        color: white;
+        font-size: 24px;
+        letter-spacing: -0.3px;
+    }
+
+    .class-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 16px 0;
+    }
+
+    .class-metric {
+        padding: 12px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.085);
+    }
+
+    .class-metric span {
+        display: block;
+        margin-bottom: 5px;
+        color: #bca9df;
+        font-size: 12px;
+        font-weight: 850;
+    }
+
+    .class-metric strong {
+        color: white;
+        font-size: 19px;
+    }
+
+    .class-progress {
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        margin-bottom: 14px;
+    }
+
+    .class-progress span {
+        display: block;
+        height: 100%;
+        width: var(--fill);
+        border-radius: inherit;
+        background: linear-gradient(90deg, #c084fc, #8b5cf6, #6d28d9);
+        box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+    }
+
+    .class-actions,
+    .student-list-head {
+        display: grid;
+        gap: 10px;
+    }
+
+    .class-actions {
+        grid-template-columns: 1fr 1fr;
+        margin-top: 16px;
+    }
+
+    .class-actions a,
+    .class-actions button {
+        min-height: 42px;
+        border-radius: 14px;
+        border: 1px solid rgba(216, 180, 254, 0.20);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #f3e8ff;
+        font-weight: 950;
+        background: rgba(139, 61, 255, 0.18);
+        cursor: pointer;
+    }
+
+    .class-actions .danger-link {
+        border-color: rgba(239, 68, 68, 0.26) !important;
+        background: rgba(239, 68, 68, 0.14) !important;
+        color: #fecdd3 !important;
+    }
+
+    .class-students {
+        display: none;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .class-card.show-students .class-students {
+        display: grid;
+        gap: 10px;
+        max-height: 320px;
+        overflow-y: auto;
+        padding-right: 4px;
+        scrollbar-color: rgba(180, 77, 255, 0.72) rgba(255, 255, 255, 0.08);
+        scrollbar-width: thin;
+    }
+
+    .class-card.show-students .class-students::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .class-card.show-students .class-students::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 999px;
+    }
+
+    .class-card.show-students .class-students::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #b44dff, #6d28d9);
+        border-radius: 999px;
+    }
+
+    .student-mini-card {
+        display: grid;
+        grid-template-columns: 42px 1fr;
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.085);
+    }
+
+    .student-mini-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: linear-gradient(135deg, #d8b4fe, #9333ea 55%, #5b21b6);
+        color: white;
+        font-weight: 1000;
+    }
+
+    .student-mini-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .student-mini-card strong,
+    .student-mini-card span {
+        display: block;
+    }
+
+    .student-mini-card strong {
+        color: white;
+    }
+
+    .student-mini-card span {
+        color: #bca9df;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .wide-empty {
+        grid-column: 1 / -1;
+        min-height: 170px;
+        border-radius: 24px;
+        display: grid;
+        place-items: center;
+        color: #bca9df;
+        font-weight: 900;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px dashed rgba(216, 180, 254, 0.22);
+    }
+
+    @media (max-width: 1300px) {
+        .classes-card-grid {
+            min-height: 1px;
+        }
+    }
+
+    @media (max-width: 760px) {
+        .classes-hero,
+        .classes-toolbar,
+        .classes-search,
+        .class-actions {
+            grid-template-columns: 1fr;
+            display: grid;
+        }
+
+        .classes-card-grid {
+            min-height: 1px;
+        }
+
+        .classes-search input,
+        .classes-search button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="classes-page">
+    <div class="classes-hero">
+        <div>
+            <span class="page-label">Yönetim</span>
+            <h1>Sınıflar</h1>
+            <p>Sınıf kapasitesi, doluluk ve öğrenci listelerini kart görünümünden takip edin.</p>
+        </div>
+
+        <a href="{% url 'sinif_ekle' %}" class="primary-btn">+ Yeni Sınıf</a>
+    </div>
+
+    <section class="panel-card">
+        <div class="classes-toolbar">
+            <div>
+                <h2>Sınıf Kartları</h2>
+                <p>Her sınıf için kontenjan ve bağlı öğrenciler.</p>
+            </div>
+
+            <form method="get" class="classes-search">
+                <input type="text" name="arama" value="{{ arama }}" placeholder="Sınıf ara...">
+                <button type="submit">Ara</button>
+            </form>
+        </div>
+
+        <div class="classes-card-grid">
+            {% for sinif in siniflar %}
+                <article class="class-card" id="sinif-{{ sinif.id }}">
+                    <div class="class-card-head">
+                        <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                            <div class="class-icon">🏫</div>
+                            <div class="class-title">
+                                <h3>{{ sinif.ad }}</h3>
+                                {% if sinif.aktif_mi %}
+                                    <span class="status-badge success">Aktif</span>
+                                {% else %}
+                                    <span class="status-badge danger">Pasif</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="class-muted">{{ sinif.aciklama|default:"Bu sınıf için açıklama girilmedi." }}</p>
+
+                    <div class="class-metrics">
+                        <div class="class-metric">
+                            <span>Öğrenci</span>
+                            <strong>{{ sinif.ogrenci_sayisi }}</strong>
+                        </div>
+                        <div class="class-metric">
+                            <span>Kapasite</span>
+                            <strong>{{ sinif.kapasite }}</strong>
+                        </div>
+                        <div class="class-metric">
+                            <span>Boş</span>
+                            <strong>{{ sinif.bos_kontenjan }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="class-progress" aria-label="Doluluk">
+                        <span style="--fill: {{ sinif.doluluk_yuzde }}%;"></span>
+                    </div>
+
+                    <div class="class-actions">
+                        <button type="button" class="class-detail-toggle">Öğrencileri Gör</button>
+                        <a href="{% url 'sinif_duzenle' sinif.id %}">Düzenle</a>
+                        <a
+                            href="{% url 'sinif_sil' sinif.id %}"
+                            class="danger-link"
+                            onclick="return confirm('Bu sınıfı silmek istediğinize emin misiniz?')"
+                        >
+                            Sil
+                        </a>
+                    </div>
+
+                    <div class="class-students">
+                        <div class="student-list-head">
+                            <strong>Bu sınıftaki öğrenciler</strong>
+                            <span class="class-muted">{{ sinif.ogrenci_sayisi }} / {{ sinif.kapasite }} öğrenci</span>
+                        </div>
+
+                        {% for ogrenci in sinif.ogrenciler %}
+                            <div class="student-mini-card">
+                                <div class="student-mini-avatar">
+                                    {{ ogrenci.ad_soyad|first|default:"Ö"|upper }}
+                                </div>
+                                <div>
+                                    <strong>{{ ogrenci.ad_soyad }}</strong>
+                                    <span>No: {{ ogrenci.okul_no|default:"-" }}</span>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="student-mini-card">
+                                <div class="student-mini-avatar">-</div>
+                                <div>
+                                    <strong>Öğrenci yok</strong>
+                                    <span>Bu sınıfa henüz öğrenci bağlanmadı.</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="wide-empty">Henüz sınıf kaydı bulunmuyor.</div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<script>
+    document.querySelectorAll(".class-detail-toggle").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const card = button.closest(".class-card");
+            const wasOpen = card.classList.contains("show-students");
+
+            document.querySelectorAll(".class-card.show-students").forEach(function (openCard) {
+                openCard.classList.remove("show-students");
+                const openButton = openCard.querySelector(".class-detail-toggle");
+                if (openButton) {
+                    openButton.textContent = "Öğrencileri Gör";
+                }
+            });
+
+            if (wasOpen) {
+                return;
+            }
+
+            const isOpen = card.classList.toggle("show-students");
+            button.textContent = isOpen ? "Öğrencileri Gizle" : "Öğrencileri Gör";
+        });
+    });
+</script>
+<script>
+    const classGrid = document.querySelector(".classes-card-grid");
+    const classCards = Array.from(document.querySelectorAll(".class-card"));
+    let classLayoutFrame = null;
+
+    function classColumnCount() {
+        if (window.innerWidth <= 760) {
+            return 1;
+        }
+
+        if (window.innerWidth <= 1300) {
+            return 2;
+        }
+
+        return 3;
+    }
+
+    function layoutClassCards() {
+        if (!classGrid || !classCards.length) {
+            return;
+        }
+
+        const gap = 16;
+        const columns = Math.min(classColumnCount(), classCards.length);
+        const gridWidth = classGrid.clientWidth;
+        const cardWidth = (gridWidth - gap * (columns - 1)) / columns;
+        const heights = Array(columns).fill(0);
+
+        classCards.forEach(function (card, index) {
+            const column = index % columns;
+
+            card.style.position = "absolute";
+            card.style.width = cardWidth + "px";
+            card.style.left = (column * (cardWidth + gap)) + "px";
+            card.style.top = heights[column] + "px";
+
+            heights[column] += card.offsetHeight + gap;
+        });
+
+        classGrid.style.height = Math.max.apply(null, heights) - gap + "px";
+    }
+
+    function scheduleClassLayout() {
+        if (classLayoutFrame) {
+            cancelAnimationFrame(classLayoutFrame);
+        }
+
+        classLayoutFrame = requestAnimationFrame(function () {
+            layoutClassCards();
+            classLayoutFrame = null;
+        });
+    }
+
+    classCards.forEach(function (card) {
+        new MutationObserver(scheduleClassLayout).observe(card, {
+            attributes: true,
+            childList: true,
+            subtree: true
+        });
+    });
+
+    window.addEventListener("resize", scheduleClassLayout);
+    window.addEventListener("load", scheduleClassLayout);
+    scheduleClassLayout();
+</script>
+{% endblock %}

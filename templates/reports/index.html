@@ -1,0 +1,733 @@
+{% extends "base.html" %}
+
+{% block title %}Raporlar{% endblock %}
+
+{% block content %}
+<style>
+    .reports-page {
+        display: grid;
+        gap: 18px;
+    }
+
+    .reports-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 30px;
+        border-radius: 32px;
+        background:
+            radial-gradient(circle at 92% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            radial-gradient(circle at 10% 92%, rgba(59, 130, 246, 0.12), transparent 30%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .reports-hero::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -100px;
+        top: -115px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.22);
+    }
+
+    .reports-hero > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .reports-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 40px;
+        line-height: 1.05;
+        letter-spacing: -0.9px;
+    }
+
+    .reports-hero p {
+        margin: 0;
+        max-width: 820px;
+        color: #bca9df;
+        line-height: 1.6;
+        font-weight: 650;
+    }
+
+    .reports-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .report-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .report-stat-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 132px;
+        padding: 20px;
+        border-radius: 25px;
+        background:
+            radial-gradient(circle at top right, rgba(180, 77, 255, 0.20), transparent 36%),
+            linear-gradient(145deg, rgba(27, 15, 51, 0.94), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.26);
+    }
+
+    .report-stat-card::after {
+        content: "";
+        position: absolute;
+        width: 92px;
+        height: 92px;
+        right: -32px;
+        top: -32px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.20);
+    }
+
+    .report-stat-icon,
+    .report-stat-card span,
+    .report-stat-card strong,
+    .report-stat-card small {
+        position: relative;
+        z-index: 2;
+        display: block;
+    }
+
+    .report-stat-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        color: white;
+        background: rgba(139, 61, 255, 0.22);
+        border: 1px solid rgba(216, 180, 254, 0.20);
+        font-size: 20px;
+    }
+
+    .report-stat-card span {
+        margin-top: 12px;
+        color: #d8cbed;
+        font-size: 13px;
+        font-weight: 850;
+    }
+
+    .report-stat-card strong {
+        margin-top: 8px;
+        color: white;
+        font-size: 30px;
+        line-height: 1;
+        letter-spacing: -0.5px;
+    }
+
+    .report-stat-card small {
+        margin-top: 7px;
+        color: #bca9df;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .report-filter-card,
+    .report-table-card {
+        padding: 26px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at top right, rgba(168, 85, 247, 0.16), transparent 34%),
+            linear-gradient(145deg, rgba(45, 24, 70, 0.96), rgba(17, 8, 30, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    .report-card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .report-card-head h2 {
+        margin: 0 0 7px;
+        color: white;
+        font-size: 24px;
+        letter-spacing: -0.4px;
+    }
+
+    .report-card-head p {
+        margin: 0;
+        color: #bca9df;
+        line-height: 1.55;
+        font-size: 13px;
+    }
+
+    .report-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .report-field {
+        display: grid;
+        gap: 8px;
+    }
+
+    .report-field.wide {
+        grid-column: span 2;
+    }
+
+    .report-field label {
+        color: white;
+        font-weight: 950;
+        font-size: 14px;
+    }
+
+    .report-field input,
+    .report-field select {
+        width: 100%;
+        height: 52px;
+        border-radius: 17px;
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        background: #0c0615;
+        color: white;
+        padding: 0 14px;
+        outline: none;
+        font-size: 14px;
+        font-weight: 800;
+        transition: 0.2s ease;
+    }
+
+    .report-field input::placeholder {
+        color: #9f8ec8;
+    }
+
+    .report-field input:focus,
+    .report-field select:focus {
+        border-color: rgba(216, 180, 254, 0.58);
+        box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.16);
+    }
+
+    .report-field select option {
+        background: #1b102b;
+        color: white;
+    }
+
+    .report-filter-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 6px;
+    }
+
+    .report-filter-actions button,
+    .report-filter-actions a {
+        min-height: 46px;
+        border-radius: 15px;
+        padding: 0 20px;
+        border: 0;
+        cursor: pointer;
+        font-weight: 950;
+        color: white;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s ease;
+    }
+
+    .report-filter-actions button {
+        background: linear-gradient(135deg, #c084fc, #9333ea 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.30);
+    }
+
+    .report-filter-actions a {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .report-filter-actions button:hover,
+    .report-filter-actions a:hover {
+        transform: translateY(-2px);
+    }
+
+    .report-summary {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .report-summary div {
+        padding: 16px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .report-summary strong {
+        display: block;
+        color: white;
+        font-size: 25px;
+        line-height: 1;
+        margin-bottom: 7px;
+    }
+
+    .report-summary span {
+        display: block;
+        color: #bca9df;
+        font-size: 12px;
+        font-weight: 850;
+    }
+
+    .print-title {
+        margin-bottom: 18px;
+    }
+
+    .print-title h2 {
+        margin: 0 0 7px;
+        color: white;
+        font-size: 24px;
+    }
+
+    .print-title p {
+        margin: 0;
+        color: #bca9df;
+        line-height: 1.55;
+    }
+
+    .report-student-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        font-weight: 950;
+    }
+
+    .report-student-cell::before {
+        content: "🎓";
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        background: rgba(139, 61, 255, 0.18);
+        border: 1px solid rgba(216, 180, 254, 0.20);
+    }
+
+    .report-mini-chip {
+        display: inline-flex;
+        min-height: 31px;
+        align-items: center;
+        padding: 0 10px;
+        border-radius: 999px;
+        color: #e9ddfb;
+        background: rgba(255, 255, 255, 0.065);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        font-weight: 850;
+    }
+
+    .report-score {
+        display: inline-flex;
+        min-width: 72px;
+        justify-content: center;
+        padding: 7px 10px;
+        border-radius: 14px;
+        background: rgba(139, 61, 255, 0.16);
+        color: white;
+        font-weight: 950;
+        border: 1px solid rgba(216, 180, 254, 0.20);
+    }
+
+    .report-note {
+        max-width: 280px;
+        color: #d8cbed;
+        line-height: 1.45;
+        white-space: normal;
+    }
+
+    @media (max-width: 1180px) {
+        .report-stat-grid,
+        .report-filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .report-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .report-field.wide {
+            grid-column: span 2;
+        }
+    }
+
+    @media (max-width: 760px) {
+        .reports-hero,
+        .report-card-head {
+            display: grid;
+        }
+
+        .reports-actions {
+            justify-content: stretch;
+        }
+
+        .reports-actions a,
+        .reports-actions button {
+            width: 100%;
+        }
+
+        .report-stat-grid,
+        .report-filter-grid,
+        .report-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .report-field.wide {
+            grid-column: auto;
+        }
+
+        .report-filter-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .report-filter-actions button,
+        .report-filter-actions a {
+            width: 100%;
+        }
+
+        .report-filter-card,
+        .report-table-card {
+            padding: 20px;
+            border-radius: 24px;
+        }
+    }
+
+    @media print {
+        body {
+            background: white !important;
+            color: black !important;
+        }
+
+        .sidebar,
+        .topbar,
+        .no-print {
+            display: none !important;
+        }
+
+        .main-content {
+            margin: 0 !important;
+            width: 100% !important;
+            padding: 0 !important;
+        }
+
+        .report-table-card,
+        .print-area {
+            box-shadow: none !important;
+            border: 0 !important;
+            background: white !important;
+            color: black !important;
+            padding: 0 !important;
+        }
+
+        .print-title h2,
+        .print-title p,
+        table,
+        th,
+        td,
+        strong,
+        span {
+            color: black !important;
+        }
+
+        .report-summary {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .report-summary div {
+            border: 1px solid #ddd !important;
+            background: white !important;
+        }
+
+        table {
+            min-width: 0 !important;
+            width: 100% !important;
+            border-collapse: collapse !important;
+            font-size: 10px !important;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd !important;
+            padding: 6px !important;
+            background: white !important;
+        }
+
+        .report-student-cell::before {
+            display: none !important;
+        }
+
+        .report-mini-chip,
+        .report-score,
+        .status-badge {
+            border: 0 !important;
+            background: transparent !important;
+            padding: 0 !important;
+        }
+    }
+</style>
+
+<div class="reports-page">
+    <div class="reports-hero no-print">
+        <div>
+            <span class="page-label">Firestore Raporlama</span>
+            <h1>Raporlar</h1>
+            <p>Ödev teslim durumlarını sınıf, ders, durum, tarih aralığı ve arama bilgisine göre inceleyin.</p>
+        </div>
+
+        <div class="reports-actions">
+            <a
+                href="{% url 'rapor_pdf' %}?sinif_id={{ sinif_id }}&ders_id={{ ders_id }}&durum={{ durum }}&arama={{ arama }}&baslangic_tarihi={{ baslangic_tarihi }}&bitis_tarihi={{ bitis_tarihi }}&siralama={{ siralama }}"
+                class="primary-btn"
+            >
+                PDF İndir
+            </a>
+
+            <button onclick="window.print()" class="secondary-btn" type="button">
+                Yazdır
+            </button>
+        </div>
+    </div>
+
+    <div class="report-stat-grid no-print">
+        <div class="report-stat-card">
+            <div class="report-stat-icon">📝</div>
+            <span>Toplam Ödev</span>
+            <strong>{{ toplam_odev|default:"0" }}</strong>
+            <small>Firestore ödev sayısı</small>
+        </div>
+
+        <div class="report-stat-card">
+            <div class="report-stat-icon">📦</div>
+            <span>Toplam Teslim</span>
+            <strong>{{ toplam_teslim|default:"0" }}</strong>
+            <small>Filtreye göre teslim</small>
+        </div>
+
+        <div class="report-stat-card">
+            <div class="report-stat-icon">⏱</div>
+            <span>Geç Teslim</span>
+            <strong>{{ gec_teslim|default:"0" }}</strong>
+            <small>Süresi geçen teslimler</small>
+        </div>
+
+        <div class="report-stat-card">
+            <div class="report-stat-icon">🎓</div>
+            <span>Öğrenci</span>
+            <strong>{{ toplam_ogrenci|default:"0" }}</strong>
+            <small>Kayıtlı öğrenci</small>
+        </div>
+    </div>
+
+    <section class="report-filter-card no-print">
+        <div class="report-card-head">
+            <div>
+                <h2>Rapor Filtreleri</h2>
+                <p>Tarih aralığı seçerek teslimleri belirli günlere göre filtreleyebilir ve sıralayabilirsiniz.</p>
+            </div>
+        </div>
+
+        <form method="get" class="report-filter-grid">
+            <div class="report-field">
+                <label for="sinif_id">Sınıf</label>
+                <select id="sinif_id" name="sinif_id">
+                    <option value="">Tüm sınıflar</option>
+                    {% for sinif in siniflar %}
+                        <option value="{{ sinif.id }}" {% if sinif_id == sinif.id %}selected{% endif %}>
+                            {{ sinif.ad }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="report-field">
+                <label for="ders_id">Ders</label>
+                <select id="ders_id" name="ders_id">
+                    <option value="">Tüm dersler</option>
+                    {% for ders in dersler %}
+                        <option value="{{ ders.id }}" {% if ders_id == ders.id %}selected{% endif %}>
+                            {{ ders.ad }}{% if ders.kod %} / {{ ders.kod }}{% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="report-field">
+                <label for="durum">Durum</label>
+                <select id="durum" name="durum">
+                    <option value="">Tüm durumlar</option>
+                    <option value="TESLIM_EDILDI" {% if durum == "TESLIM_EDILDI" %}selected{% endif %}>Teslim Edildi</option>
+                    <option value="GEC_TESLIM" {% if durum == "GEC_TESLIM" %}selected{% endif %}>Geç Teslim</option>
+                    <option value="KONTROL_EDILDI" {% if durum == "KONTROL_EDILDI" %}selected{% endif %}>Kontrol Edildi</option>
+                    <option value="REDDEDILDI" {% if durum == "REDDEDILDI" %}selected{% endif %}>Reddedildi</option>
+                </select>
+            </div>
+
+            <div class="report-field">
+                <label for="siralama">Tarihe Göre Sırala</label>
+                <select id="siralama" name="siralama">
+                    <option value="yeni" {% if siralama == "yeni" %}selected{% endif %}>Yeniden eskiye</option>
+                    <option value="eski" {% if siralama == "eski" %}selected{% endif %}>Eskiden yeniye</option>
+                </select>
+            </div>
+
+            <div class="report-field">
+                <label for="baslangic_tarihi">Başlangıç Tarihi</label>
+                <input
+                    type="date"
+                    id="baslangic_tarihi"
+                    name="baslangic_tarihi"
+                    value="{{ baslangic_tarihi }}"
+                >
+            </div>
+
+            <div class="report-field">
+                <label for="bitis_tarihi">Bitiş Tarihi</label>
+                <input
+                    type="date"
+                    id="bitis_tarihi"
+                    name="bitis_tarihi"
+                    value="{{ bitis_tarihi }}"
+                >
+            </div>
+
+            <div class="report-field wide">
+                <label for="arama">Arama</label>
+                <input
+                    type="text"
+                    id="arama"
+                    name="arama"
+                    value="{{ arama }}"
+                    placeholder="Öğrenci, ödev, öğretmen ara..."
+                >
+            </div>
+
+            <div class="report-filter-actions">
+                <button type="submit">Raporu Getir</button>
+                <a href="{% url 'raporlar' %}">Temizle</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="report-table-card print-area">
+        <div class="print-title">
+            <h2>Okul Yönetim Sistemi - Ödev Teslim Raporu</h2>
+            <p>Bu rapor Firestore verileri kullanılarak oluşturulmuştur.</p>
+        </div>
+
+        <div class="report-summary">
+            <div>
+                <strong>{{ toplam_teslim|default:"0" }}</strong>
+                <span>Toplam Teslim</span>
+            </div>
+
+            <div>
+                <strong>{{ teslim_edildi|default:"0" }}</strong>
+                <span>Teslim Edildi</span>
+            </div>
+
+            <div>
+                <strong>{{ gec_teslim|default:"0" }}</strong>
+                <span>Geç Teslim</span>
+            </div>
+
+            <div>
+                <strong>{{ kontrol_edildi|default:"0" }}</strong>
+                <span>Kontrol Edildi</span>
+            </div>
+
+            <div>
+                <strong>{{ reddedildi|default:"0" }}</strong>
+                <span>Reddedildi</span>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Öğrenci</th>
+                        <th>Okul No</th>
+                        <th>Sınıf</th>
+                        <th>Ders</th>
+                        <th>Ödev</th>
+                        <th>Öğretmen</th>
+                        <th>Teslim Tarihi</th>
+                        <th>Durum</th>
+                        <th>Puan</th>
+                        <th>Öğretmen Notu</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for teslim in teslimler %}
+                        <tr>
+                            <td>
+                                <span class="report-student-cell">
+                                    {{ teslim.ogrenci_ad|default:"-" }}
+                                </span>
+                            </td>
+                            <td>{{ teslim.ogrenci_no|default:"-" }}</td>
+                            <td><span class="report-mini-chip">{{ teslim.sinif_ad|default:"-" }}</span></td>
+                            <td><span class="report-mini-chip">{{ teslim.ders_ad|default:"-" }}</span></td>
+                            <td><strong>{{ teslim.odev_baslik|default:"-" }}</strong></td>
+                            <td>{{ teslim.ogretmen_ad|default:"-" }}</td>
+                            <td>{{ teslim.teslim_tarihi_tr|default:"-" }}</td>
+                            <td>
+                                {% if teslim.durum == "TESLIM_EDILDI" %}
+                                    <span class="status-badge success">Teslim Edildi</span>
+                                {% elif teslim.durum == "GEC_TESLIM" %}
+                                    <span class="status-badge warning">Geç Teslim</span>
+                                {% elif teslim.durum == "KONTROL_EDILDI" %}
+                                    <span class="status-badge">Kontrol Edildi</span>
+                                {% elif teslim.durum == "REDDEDILDI" %}
+                                    <span class="status-badge danger">Reddedildi</span>
+                                {% else %}
+                                    <span class="status-badge">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if teslim.puan is not None %}
+                                    <span class="report-score">{{ teslim.puan }}/100</span>
+                                {% else %}
+                                    <span class="report-score">Not yok</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="report-note">{{ teslim.ogretmen_notu|default:"-" }}</div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10" class="empty-row">
+                                Seçilen filtrelere uygun teslim kaydı bulunamadı.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

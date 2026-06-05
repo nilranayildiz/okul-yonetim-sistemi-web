@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+
+{% block title %}{{ baslik }}{% endblock %}
+
+{% block content %}
+<style>
+    .homework-form-page {
+        display: grid;
+        gap: 20px;
+    }
+
+    .homework-form-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 28px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at 90% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            radial-gradient(circle at 8% 90%, rgba(245, 158, 11, 0.10), transparent 30%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .homework-form-hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -90px;
+        top: -100px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.22);
+    }
+
+    .homework-form-hero > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .homework-form-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.8px;
+    }
+
+    .homework-form-hero p {
+        margin: 0;
+        max-width: 760px;
+        color: #bca9df;
+        line-height: 1.55;
+        font-weight: 650;
+    }
+
+    .homework-form-card {
+        padding: 30px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at top right, rgba(168, 85, 247, 0.16), transparent 34%),
+            linear-gradient(145deg, rgba(45, 24, 70, 0.96), rgba(17, 8, 30, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    .homework-flow {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(220px, 1fr));
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .homework-flow-card {
+        padding: 18px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .homework-flow-icon {
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        color: white;
+        background: linear-gradient(135deg, #fbbf24, #a855f7 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.28);
+        font-size: 22px;
+    }
+
+    .homework-flow-card strong {
+        display: block;
+        color: white;
+        margin-bottom: 4px;
+    }
+
+    .homework-flow-card span {
+        color: #bca9df;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .homework-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(260px, 1fr));
+        gap: 22px;
+    }
+
+    .homework-form-group {
+        display: grid;
+        gap: 9px;
+    }
+
+    .homework-form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .homework-form-group label {
+        color: white;
+        font-size: 14px;
+        font-weight: 950;
+    }
+
+    .homework-form-group input,
+    .homework-form-group select,
+    .homework-form-group textarea {
+        width: 100%;
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        background: #0c0615;
+        color: white;
+        padding: 0 16px;
+        outline: none;
+        font-size: 15px;
+        font-weight: 800;
+        transition: 0.2s ease;
+    }
+
+    .homework-form-group input,
+    .homework-form-group select {
+        min-height: 56px;
+    }
+
+    .homework-form-group textarea {
+        min-height: 170px;
+        padding-top: 15px;
+        resize: vertical;
+        line-height: 1.65;
+    }
+
+    .homework-form-group input::placeholder,
+    .homework-form-group textarea::placeholder {
+        color: #9f8ec8;
+    }
+
+    .homework-form-group input:focus,
+    .homework-form-group select:focus,
+    .homework-form-group textarea:focus {
+        border-color: rgba(216, 180, 254, 0.58);
+        box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.16);
+    }
+
+    .homework-form-group select option {
+        background: #1b102b;
+        color: white;
+    }
+
+    .homework-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .homework-form-actions a,
+    .homework-form-actions button {
+        min-height: 46px;
+        border-radius: 15px;
+        padding: 0 20px;
+        border: 0;
+        cursor: pointer;
+        font-weight: 950;
+        color: #fff;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s ease;
+    }
+
+    .homework-form-actions a {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .homework-form-actions button {
+        background: linear-gradient(135deg, #c084fc, #9333ea 55%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(168, 85, 247, 0.30);
+    }
+
+    .homework-form-actions a:hover,
+    .homework-form-actions button:hover {
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 1100px) {
+        .homework-flow {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .homework-form-hero {
+            display: grid;
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        .homework-form-card {
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        .homework-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .homework-form-group.full {
+            grid-column: auto;
+        }
+
+        .homework-form-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .homework-form-actions a,
+        .homework-form-actions button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="homework-form-page">
+    <div class="homework-form-hero">
+        <div>
+            <span class="page-label">Ödev Yönetimi</span>
+            <h1>{{ baslik }}</h1>
+            <p>Ödev, seçilen ders atamasına göre Firestore’a kaydedilir. Son teslim tarihinden sonra öğrenci teslim yapamaz.</p>
+        </div>
+
+        <a href="{% url 'odevler' %}" class="secondary-btn">Listeye Dön</a>
+    </div>
+
+    <section class="homework-form-card">
+        <div class="homework-flow">
+            <div class="homework-flow-card">
+                <div class="homework-flow-icon">🧩</div>
+                <div>
+                    <strong>Ders Ataması</strong>
+                    <span>Sınıf, ders ve öğretmen eşleşmesini seçin.</span>
+                </div>
+            </div>
+
+            <div class="homework-flow-card">
+                <div class="homework-flow-icon">📝</div>
+                <div>
+                    <strong>Ödev Detayı</strong>
+                    <span>Başlık ve açıklamayı öğrencinin anlayacağı şekilde yazın.</span>
+                </div>
+            </div>
+
+            <div class="homework-flow-card">
+                <div class="homework-flow-icon">⏱</div>
+                <div>
+                    <strong>Son Teslim</strong>
+                    <span>Teslim kapanış tarihini doğru belirleyin.</span>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="durum" value="AKTIF">
+
+            <div class="homework-form-grid">
+                <div class="homework-form-group full">
+                    <label for="atama_id">Ders Ataması</label>
+                    <select id="atama_id" name="atama_id" required>
+                        <option value="">Sınıf - Ders seçin</option>
+                        {% for atama in atamalar %}
+                            <option value="{{ atama.id }}" {% if odev.atama_id == atama.id %}selected{% endif %}>
+                                {{ atama.sinif_ad }} / {{ atama.ders_ad }} / {{ atama.ogretmen_ad }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="homework-form-group">
+                    <label for="baslik">Ödev Başlığı</label>
+                    <input
+                        type="text"
+                        id="baslik"
+                        name="baslik"
+                        maxlength="150"
+                        placeholder="Örn: Denklem Çözme Alıştırmaları"
+                        value="{{ odev.baslik|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="homework-form-group">
+                    <label for="son_teslim_tarihi">Son Teslim Tarihi</label>
+                    <input
+                        type="datetime-local"
+                        id="son_teslim_tarihi"
+                        name="son_teslim_tarihi"
+                        value="{{ tarih_degeri|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="homework-form-group full">
+                    <label for="aciklama">Ödev Açıklaması</label>
+                    <textarea
+                        id="aciklama"
+                        name="aciklama"
+                        rows="8"
+                        placeholder="Öğrencinin ne yapması gerektiğini açık ve anlaşılır şekilde yazın."
+                        required
+                    >{{ odev.aciklama|default:'' }}</textarea>
+                </div>
+
+                <div class="homework-form-group full">
+                    <label for="odev_gorsel">Odev Gorseli</label>
+                    {% if odev.gorsel_url %}
+                        <div style="margin-bottom:12px;">
+                            <img src="{{ odev.gorsel_url }}" alt="Odev gorseli" style="max-width:260px; width:100%; border-radius:18px; border:1px solid rgba(255,255,255,.14);">
+                            <label style="margin-top:8px; display:flex; gap:8px; align-items:center;">
+                                <input type="checkbox" name="gorseli_sil">
+                                Mevcut gorseli kaldir
+                            </label>
+                        </div>
+                    {% endif %}
+                    <input type="file" id="odev_gorsel" name="odev_gorsel" accept="image/*">
+                    <small>Ogrencilerin gorecegi gorseli dosyadan secin. En fazla 600 KB.</small>
+                </div>
+            </div>
+
+            <div class="homework-form-actions">
+                <a href="{% url 'odevler' %}">Vazgeç</a>
+                <button type="submit">{{ buton }}</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

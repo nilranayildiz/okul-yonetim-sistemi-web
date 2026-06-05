@@ -1,0 +1,1251 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>OYS | Kuantum Giriş Terminali</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. CORE SYSTEM VARIABLES (100+ DEĞİŞKENLİ DİNAMİK TEMA MOTORU)
+           ========================================================================== */
+        :root {
+            /* Temel Uzay Renkleri */
+            --space-black: #050505;
+            --space-void: #0a0a0f;
+            --space-surface: rgba(15, 15, 20, 0.75);
+            --space-glass: rgba(20, 20, 28, 0.5);
+            --space-border: rgba(255, 255, 255, 0.05);
+
+            /* Dinamik Rol Renkleri (JS ile değişecek) */
+            --theme-primary: #b026ff;      /* Default: Mor */
+            --theme-primary-glow: rgba(176, 38, 255, 0.4);
+            --theme-secondary: #6a00ff;
+            --theme-accent: #ffffff;
+
+            /* Öğrenci Rolü (Mor) */
+            --role-student-1: #b026ff;
+            --role-student-2: #6a00ff;
+            --role-student-glow: rgba(176, 38, 255, 0.5);
+
+            /* Öğretmen Rolü (Mor) */
+            --role-teacher-1: #b026ff;
+            --role-teacher-2: #6a00ff;
+            --role-teacher-glow: rgba(176, 38, 255, 0.5);
+
+            /* Veli Rolü (Mor) */
+            --role-parent-1: #b026ff;
+            --role-parent-2: #6a00ff;
+            --role-parent-glow: rgba(176, 38, 255, 0.5);
+
+            /* Admin Rolü (Mor) */
+            --role-admin-1: #b026ff;
+            --role-admin-2: #6a00ff;
+            --role-admin-glow: rgba(176, 38, 255, 0.5);
+
+            /* Tipografi */
+            --font-display: 'Orbitron', sans-serif;
+            --font-ui: 'Rajdhani', sans-serif;
+
+            /* Metin Renkleri */
+            --text-main: #ffffff;
+            --text-dim: #a0a0b0;
+            --text-dark: #050505;
+
+            /* Animasyon Eğrileri */
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+            --ease-in-out-circ: cubic-bezier(0.785, 0.135, 0.15, 0.86);
+        }
+
+        /* ==========================================================================
+           2. SIFIRLAMA VE TEMEL MİMARİ
+           ========================================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--space-black);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            overflow: hidden;
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1500px;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        body::before {
+            width: 520px;
+            height: 520px;
+            right: -170px;
+            top: -160px;
+            border-radius: 50%;
+            background:
+                conic-gradient(from 120deg, transparent, rgba(176, 38, 255, 0.34), transparent 42%),
+                radial-gradient(circle, rgba(176, 38, 255, 0.18), transparent 64%);
+            filter: blur(2px);
+            animation: orbitalSweep 16s linear infinite;
+        }
+
+        body::after {
+            inset: 0;
+            background:
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 7px),
+                linear-gradient(115deg, transparent 0 35%, rgba(176,38,255,0.10) 48%, transparent 62%);
+            mix-blend-mode: screen;
+            opacity: 0.22;
+            animation: scanDrift 7s ease-in-out infinite alternate;
+        }
+
+        /* Custom Scrollbar (Sistem mesajları için) */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--theme-primary); border-radius: 4px; }
+
+        /* ==========================================================================
+           3. ARKA PLAN VE CANVAS SİSTEMLERİ
+           ========================================================================== */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .cyber-grid-overlay {
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(transparent 95%, var(--space-border) 95%),
+                linear-gradient(90deg, transparent 95%, var(--space-border) 95%);
+            background-size: 50px 50px;
+            z-index: 1;
+            opacity: 0.3;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            animation: gridMove 20s linear infinite;
+        }
+
+        /* Ambient Glow (Arkada nefes alan devasa ışık) */
+        .ambient-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            height: 80vh;
+            background: radial-gradient(circle, var(--theme-primary-glow) 0%, transparent 60%);
+            z-index: 1;
+            filter: blur(80px);
+            transition: background 1s ease;
+            animation: pulseGlow 8s infinite alternate;
+        }
+
+        .ambient-glow::before,
+        .ambient-glow::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            inset: 12%;
+            border: 1px solid rgba(176, 38, 255, 0.24);
+            box-shadow: 0 0 42px rgba(176, 38, 255, 0.24);
+            animation: ringPulse 5s ease-in-out infinite;
+        }
+
+        .ambient-glow::after {
+            inset: 28%;
+            animation-delay: -2.2s;
+        }
+
+        /* ==========================================================================
+           4. DEV EKRAN YERLEŞİMİ (ANA KONSOL)
+           ========================================================================== */
+        .main-terminal {
+            position: relative;
+            z-index: 10;
+            width: min(1500px, calc(100vw - 28px));
+            height: min(820px, calc(100svh - 28px));
+            max-width: 1600px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
+            gap: clamp(20px, 3vw, 40px);
+            background: var(--space-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--theme-primary-glow);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), inset 0 0 20px var(--theme-primary-glow);
+            transition: all 0.5s var(--ease-out-expo);
+            overflow: hidden;
+        }
+
+        .main-terminal::before,
+        .main-terminal::after {
+            content: '';
+            position: absolute;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-terminal::before {
+            inset: 18px;
+            border-radius: 24px;
+            border: 1px solid rgba(176, 38, 255, 0.16);
+            box-shadow: inset 0 0 70px rgba(176, 38, 255, 0.08);
+        }
+
+        .main-terminal::after {
+            width: 360px;
+            height: 360px;
+            left: 38%;
+            top: 48%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background:
+                radial-gradient(circle, transparent 52%, rgba(176, 38, 255, 0.17) 53%, transparent 55%),
+                radial-gradient(circle, transparent 68%, rgba(176, 38, 255, 0.11) 69%, transparent 71%);
+            animation: ringRotate 18s linear infinite;
+        }
+
+        /* Sol Üst - Dinamik Sistem Başlığı */
+        .system-header {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            z-index: 20;
+        }
+
+        .system-header h1 {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, var(--theme-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.5s ease;
+        }
+
+        .system-header p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-top: -5px;
+        }
+
+        /* ==========================================================================
+           5. SOL PANEL: 3D KULLANICI ROLÜ MATRİSİ (HARİKA KISIM BURASI)
+           ========================================================================== */
+        .role-matrix-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            padding-top: 80px; /* Header boşluğu */
+            position: relative;
+            z-index: 2;
+        }
+
+        .matrix-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--text-dim);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .matrix-title::before {
+            content: '';
+            width: 50px;
+            height: 2px;
+            background: var(--theme-primary);
+            transition: background 0.5s ease;
+        }
+
+        .role-cards-wrapper {
+            display: flex;
+            gap: 25px;
+            perspective: 1000px;
+        }
+
+        /* 3D Kartların Kendisi */
+        .role-card {
+            flex: 1;
+            height: 350px;
+            background: rgba(10, 10, 15, 0.8);
+            border: 1px solid var(--space-border);
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.4s var(--ease-out-expo);
+            transform-style: preserve-3d;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* Tıklanmış/Seçilmiş Kart Durumu */
+        .role-card.active {
+            border-color: var(--theme-primary);
+            box-shadow: 0 15px 40px var(--theme-primary-glow), inset 0 0 20px rgba(255,255,255,0.05);
+            transform: translateY(-10px) scale(1.02);
+            background: linear-gradient(180deg, rgba(20,20,25,0.9) 0%, rgba(10,10,15,0.9) 100%);
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: var(--card-color, #555);
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
+
+        .role-card.active::before {
+            opacity: 1;
+            box-shadow: 0 0 15px var(--card-color, #555);
+        }
+
+        /* Dev SVG İkonları (Satır sayısını ve detayı artıran yapı) */
+        .role-icon-box {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.02);
+            border: 1px dashed rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateZ(30px); /* 3D effect */
+            transition: all 0.4s ease;
+        }
+
+        .role-card.active .role-icon-box {
+            background: var(--theme-primary-glow);
+            border: 1px solid var(--theme-primary);
+            box-shadow: 0 0 30px var(--theme-primary-glow);
+        }
+
+        .role-icon-box svg {
+            width: 50px;
+            height: 50px;
+            fill: none;
+            stroke: var(--text-dim);
+            stroke-width: 1.5;
+            transition: stroke 0.4s ease;
+        }
+
+        .role-card.active .role-icon-box svg {
+            stroke: var(--text-main);
+            filter: drop-shadow(0 0 5px #fff);
+        }
+
+        .role-details {
+            text-align: center;
+            transform: translateZ(20px);
+        }
+
+        .role-details h3 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+
+        .role-card.active .role-details h3 {
+            color: var(--theme-primary);
+        }
+
+        .role-details p {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.4);
+            padding: 0 15px;
+            line-height: 1.4;
+        }
+
+        /* Spesifik Kart Renk Değişkenleri */
+        #card-student { --card-color: var(--role-student-1); }
+        #card-teacher { --card-color: var(--role-teacher-1); }
+        #card-parent  { --card-color: var(--role-parent-1); }
+        #card-admin   { --card-color: var(--role-admin-1); }
+
+
+        /* ==========================================================================
+           6. SAĞ PANEL: DİNAMİK FORMASYON EKRANI (GİRİŞ KONSOLU)
+           ========================================================================== */
+        .login-console-wrapper {
+            background: rgba(5, 5, 8, 0.6);
+            border: 1px solid var(--space-border);
+            border-radius: 25px;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+
+        .login-console-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(135deg, rgba(176, 38, 255, 0.14), transparent 32%),
+                radial-gradient(circle at 88% 12%, rgba(255,255,255,0.10), transparent 24%);
+            pointer-events: none;
+        }
+
+        .login-console-wrapper > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Konsol Arka Plan Lazer Çizgileri */
+        .console-laser-line {
+            position: absolute;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--theme-primary), transparent);
+            opacity: 0.5;
+            transition: background 0.5s ease;
+        }
+
+        .form-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            margin-bottom: 40px;
+        }
+
+        /* DJANGO SİSTEM MESAJLARI SİBER TASARIM */
+        .cyber-alert-box {
+            width: 100%;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .cyber-alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+            background: rgba(20, 20, 25, 0.8);
+            border-left: 4px solid;
+        }
+
+        .cyber-alert.error {
+            border-color: #ff003c;
+            color: #ff6685;
+            box-shadow: 0 0 15px rgba(255, 0, 60, 0.2);
+        }
+
+        .cyber-alert.success {
+            border-color: #00ff88;
+            color: #66ffb3;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        /* SİBER FORM İNPUTLARI */
+        .quantum-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-left: 5px;
+            transition: color 0.3s;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        /* Köşeli Sci-Fi Input Tasarımı */
+        .sci-fi-input {
+            width: 100%;
+            height: 65px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--space-border);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-family: var(--font-ui);
+            padding: 0 20px;
+            outline: none;
+            transition: all 0.3s var(--ease-out-expo);
+            clip-path: polygon(0 0, 95% 0, 100% 15px, 100% 100%, 5% 100%, 0 calc(100% - 15px));
+        }
+
+        .sci-fi-input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .sci-fi-input:focus {
+            border-color: var(--theme-primary);
+            background: rgba(0, 0, 0, 0.7);
+            box-shadow: inset 0 0 15px var(--theme-primary-glow);
+        }
+
+        .input-group:focus-within label {
+            color: var(--theme-primary);
+        }
+
+        /* Dekoratif Input Köşeleri */
+        .input-corner {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 2px solid var(--theme-primary);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .sci-fi-input:focus ~ .input-corner { opacity: 1; }
+        .ic-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .ic-br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+        /* Göz İkonu (Şifre) */
+        .cyber-eye {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .cyber-eye:hover {
+            color: var(--theme-primary);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .cyber-eye svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* GİZLİ INPUT (Rolü Django formuna göndermek için) */
+        #selected_role { display: none; }
+
+        /* DEV SİBER BUTON */
+        .auth-button {
+            margin-top: 15px;
+            height: 70px;
+            background: transparent;
+            border: 2px solid var(--theme-primary);
+            color: var(--theme-primary);
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s;
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+        }
+
+        .auth-button::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .auth-button:hover {
+            background: var(--theme-primary);
+            color: var(--space-black);
+            box-shadow: 0 0 30px var(--theme-primary-glow);
+            text-shadow: none;
+        }
+
+        .auth-button:hover::before {
+            left: 100%;
+        }
+
+        .auth-button span {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Sistem Uyarı Alt Yazısı */
+        .security-scan {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .scan-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--theme-primary);
+            border-radius: 50%;
+            animation: pulseDot 1s infinite;
+        }
+
+        /* ==========================================================================
+           7. ANİMASYON KEYFRAMELERİ (GELİŞMİŞ MOTOR)
+           ========================================================================== */
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 50px; }
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.4; }
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.3; }
+        }
+
+        @keyframes orbitalSweep {
+            0% { transform: rotate(0deg) scale(1); opacity: 0.42; }
+            50% { transform: rotate(180deg) scale(1.08); opacity: 0.72; }
+            100% { transform: rotate(360deg) scale(1); opacity: 0.42; }
+        }
+
+        @keyframes scanDrift {
+            0% { transform: translateY(-18px); opacity: 0.14; }
+            100% { transform: translateY(18px); opacity: 0.26; }
+        }
+
+        @keyframes ringPulse {
+            0%, 100% { transform: scale(0.86); opacity: 0.18; }
+            50% { transform: scale(1.14); opacity: 0.52; }
+        }
+
+        @keyframes ringRotate {
+            0% { transform: translate(-50%, -50%) rotate(0deg); opacity: 0.36; }
+            100% { transform: translate(-50%, -50%) rotate(360deg); opacity: 0.36; }
+        }
+
+        /* ==========================================================================
+           8. RESPONSIVE TASARIM SİSTEMİ
+           ========================================================================== */
+        @media (max-width: 1100px) {
+            body {
+                overflow-y: auto;
+                align-items: flex-start;
+                padding: 14px;
+            }
+
+            .main-terminal {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto;
+                height: auto;
+                min-height: 0;
+                padding: 30px;
+                overflow: hidden;
+            }
+            .system-header {
+                position: relative;
+                top: 0; left: 0;
+                margin-bottom: 20px;
+                text-align: center;
+            }
+            .role-matrix-container {
+                padding-top: 0;
+                min-height: 0;
+            }
+            .role-cards-wrapper {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 14px;
+            }
+            .role-card {
+                min-width: min(210px, 100%);
+                height: 170px;
+            }
+
+            .role-details p { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                align-items: flex-start;
+                padding: 10px;
+            }
+
+            .cyber-grid-overlay {
+                background-size: 34px 34px;
+                opacity: 0.2;
+            }
+
+            .ambient-glow {
+                width: 120vw;
+                height: 70vh;
+                filter: blur(52px);
+            }
+
+            .main-terminal {
+                width: 100%;
+                min-height: auto;
+                max-height: none;
+                gap: 18px;
+                padding: 18px;
+                border-radius: 20px;
+            }
+
+            .system-header h1 {
+                font-size: 2.2rem;
+            }
+
+            .system-header p,
+            .matrix-title,
+            .form-subtitle,
+            .security-scan {
+                letter-spacing: 1.5px;
+            }
+
+            .matrix-title {
+                justify-content: center;
+                margin-bottom: 16px;
+                font-size: 1rem;
+            }
+
+            .matrix-title::before {
+                width: 28px;
+            }
+
+            .role-matrix-container {
+                min-height: auto;
+            }
+
+            .role-cards-wrapper {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .role-card {
+                width: 100%;
+                min-width: 0;
+                height: 120px;
+                flex-direction: row;
+                justify-content: flex-start;
+                padding: 0 20px;
+                border-radius: 16px;
+            }
+            .role-icon-box {
+                width: 60px; height: 60px;
+                transform: translateZ(10px);
+                flex: 0 0 60px;
+            }
+            .role-icon-box svg {
+                width: 30px; height: 30px;
+            }
+            .role-details {
+                text-align: left;
+                padding-left: 20px;
+                transform: translateZ(10px);
+                min-width: 0;
+            }
+            .role-details h3 { font-size: 1rem; }
+            .role-details p { display: none; }
+            .login-console-wrapper {
+                padding: 30px 20px;
+                border-radius: 18px;
+            }
+
+            .form-title {
+                font-size: 1.35rem;
+            }
+
+            .sci-fi-input {
+                height: 54px;
+                font-size: 1rem;
+            }
+
+            .auth-button {
+                height: 56px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 6px;
+            }
+
+            .main-terminal {
+                padding: 14px;
+                border-radius: 16px;
+            }
+
+            .role-card {
+                height: 96px;
+                padding: 0 14px;
+            }
+
+            .role-icon-box {
+                width: 48px;
+                height: 48px;
+                flex-basis: 48px;
+            }
+
+            .role-details {
+                padding-left: 12px;
+            }
+
+            .login-console-wrapper {
+                padding: 24px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="cyber-grid-overlay"></div>
+
+    <div class="ambient-glow" id="ambientGlow"></div>
+
+    <main class="main-terminal" id="mainTerminal">
+
+        <header class="system-header">
+            <h1 id="sysTitle">OYS</h1>
+            <p>Kuantum Veri Terminali</p>
+        </header>
+
+        <section class="role-matrix-container">
+            <div class="matrix-title">KİMLİK PROTOKOLÜNÜ SEÇİNİZ</div>
+
+            <div class="role-cards-wrapper">
+
+                <div class="role-card" id="card-admin" data-role="admin" data-color="#b026ff">
+                    <div class="role-icon-box">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2l7 4v5c0 5-3 9-7 11-4-2-7-6-7-11V6l7-4z"/>
+                            <path d="M9 12l2 2 4-5"/>
+                        </svg>
+                    </div>
+                    <div class="role-details">
+                        <h3>ADMİN</h3>
+                        <p>Sistem yönetimi, kullanıcı işlemleri, ders atamaları ve şifre talepleri kontrol alanı.</p>
+                    </div>
+                </div>
+
+                <div class="role-card active" id="card-student" data-role="ogrenci" data-color="#b026ff">
+                    <div class="role-icon-box">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2L1 7l11 5 9-4.1V17h2V7L12 2z"/>
+                            <path d="M3.5 10.3v5.6c0 2.2 3.8 4.1 8.5 4.1s8.5-1.9 8.5-4.1v-5.6l-8.5 3.9-8.5-3.9z"/>
+                        </svg>
+                    </div>
+                    <div class="role-details">
+                        <h3>ÖĞRENCİ</h3>
+                        <p>Ders materyallerine erişim, ödev yükleme ve kişisel akademik performans analizi.</p>
+                    </div>
+                </div>
+
+                <div class="role-card" id="card-teacher" data-role="ogretmen" data-color="#b026ff">
+                    <div class="role-icon-box">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <path d="M8 21h8"/>
+                            <path d="M12 17v4"/>
+                            <path d="M7 8l2.5 2.5L12 8l2.5 2.5L17 8"/>
+                        </svg>
+                    </div>
+                    <div class="role-details">
+                        <h3>ÖĞRETMEN</h3>
+                        <p>Ödev oluşturma, teslim kontrolü, sınıf takibi ve ders yönetimi çalışma alanı.</p>
+                    </div>
+                </div>
+
+                <div class="role-card" id="card-parent" data-role="veli" data-color="#b026ff">
+                    <div class="role-icon-box">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <div class="role-details">
+                        <h3>VELİ</h3>
+                        <p>Öğrencinin devamsızlık durumu, ödev teslim akışı ve kurumla iletişim paneli.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="login-console-wrapper">
+            <div class="console-laser-line" id="laserLine"></div>
+
+            <h2 class="form-title" id="formTitleText">AĞA BAĞLAN</h2>
+            <p class="form-subtitle">Lütfen seçilen role ait kimlik verilerini girin.</p>
+
+            {% if messages %}
+                <div class="cyber-alert-box">
+                    {% for message in messages %}
+                        <div class="cyber-alert {{ message.tags }}">
+                            {% if message.tags == 'error' %}
+                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            {% else %}
+                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            {% endif %}
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" autocomplete="off" class="quantum-form" id="loginForm">
+                {% csrf_token %}
+
+                <input type="hidden" id="selected_role" name="kullanici_rolu" value="ogrenci">
+
+                <div class="input-group">
+                    <label for="kullanici_adi" id="labelUsername">Öğrenci Numarası</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="kullanici_adi" name="kullanici_adi" class="sci-fi-input" placeholder="Sistem ID'nizi girin" required data-required-message="Giriş numarası alanı zorunludur.">
+                        <div class="input-corner ic-tl"></div>
+                        <div class="input-corner ic-br"></div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="sifre">Şifreleme Anahtarı</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="sifre" name="sifre" class="sci-fi-input" placeholder="Parolanızı girin" required data-required-message="Şifre alanı zorunludur." style="padding-right: 50px;">
+                        <button type="button" class="cyber-eye" id="togglePassword">
+                            <svg id="eyeIconOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg id="eyeIconClosed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.17-5.94"/><path d="M1 1l22 22"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c7 0 11 8 11 8a21.8 21.8 0 0 1-3.12 4.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+                        </button>
+                        <div class="input-corner ic-tl"></div>
+                        <div class="input-corner ic-br"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-button">
+                    <span>GİRİŞ YAP</span>
+                </button>
+            </form>
+
+            <a href="{% url 'sifremi_unuttum' %}" style="margin-top:18px; text-align:center; color:var(--theme-primary); font-family:var(--font-display); font-size:0.82rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; text-decoration:none;">
+                Şifremi Unuttum
+            </a>
+
+            <div class="security-scan">
+                <div class="scan-dot"></div>
+                <span id="scanText">Öğrenci Ağı Aranıyor...</span>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- A. KULLANICI ROLÜ & DİNAMİK TEMA MOTORU ---
+            const cards = document.querySelectorAll('.role-card');
+            const root = document.documentElement;
+            const hiddenRoleInput = document.getElementById('selected_role');
+            const labelUsername = document.getElementById('labelUsername');
+            const scanText = document.getElementById('scanText');
+            const sysTitle = document.getElementById('sysTitle');
+
+            // Rol değiştirme fonksiyonu
+            function switchRole(card) {
+                // Aktif sınıfını sıfırla
+                cards.forEach(c => c.classList.remove('active'));
+                // Yeni karta aktif sınıfı ekle
+                card.classList.add('active');
+
+                // Seçilen verileri al
+                const roleName = card.getAttribute('data-role');
+                const themeColor = card.getAttribute('data-color');
+                const themeGlow = `rgba(${hexToRgb(themeColor)}, 0.4)`;
+
+                // 1. Gizli inputu güncelle (Django'ya gidecek)
+                hiddenRoleInput.value = roleName;
+
+                // 2. CSS Değişkenlerini (Tüm temayı) canlı güncelle
+                root.style.setProperty('--theme-primary', themeColor);
+                root.style.setProperty('--theme-primary-glow', themeGlow);
+
+                // 3. Form metinlerini güncelle
+                if (roleName === 'admin') {
+                    labelUsername.innerText = 'Admin Giriş Numarası';
+                    scanText.innerText = 'Admin Yönetim Ağı Aranıyor...';
+                    sysTitle.style.color = themeColor;
+                    updateParticles(themeColor);
+                } else if (roleName === 'ogrenci') {
+                    labelUsername.innerText = 'Öğrenci Numarası';
+                    scanText.innerText = 'Öğrenci Ağı Aranıyor...';
+                    sysTitle.style.color = themeColor;
+                    updateParticles(themeColor);
+                } else if (roleName === 'ogretmen') {
+                    labelUsername.innerText = 'Öğretmen Numarası';
+                    scanText.innerText = 'Öğretmen Sunucusuna Bağlanılıyor...';
+                    sysTitle.style.color = themeColor;
+                    updateParticles(themeColor);
+                } else if (roleName === 'veli') {
+                    labelUsername.innerText = 'Öğrenci TCKN / Veli ID';
+                    scanText.innerText = 'Veli Veritabanı Taranıyor...';
+                    sysTitle.style.color = themeColor;
+                    updateParticles(themeColor);
+                }
+            }
+
+            document.querySelectorAll('#loginForm [required]').forEach(function (field) {
+                field.addEventListener('invalid', function () {
+                    field.setCustomValidity(field.dataset.requiredMessage || 'Bu alan zorunludur.');
+                });
+
+                field.addEventListener('input', function () {
+                    field.setCustomValidity('');
+                });
+            });
+
+            // Kartlara tıklama olayı
+            cards.forEach(card => {
+                card.addEventListener('click', () => switchRole(card));
+            });
+
+            // Hex to RGB çevirici (Glow efekti için)
+            function hexToRgb(hex) {
+                let r = 0, g = 0, b = 0;
+                if (hex.length == 4) {
+                    r = "0x" + hex[1] + hex[1];
+                    g = "0x" + hex[2] + hex[2];
+                    b = "0x" + hex[3] + hex[3];
+                } else if (hex.length == 7) {
+                    r = "0x" + hex[1] + hex[2];
+                    g = "0x" + hex[3] + hex[4];
+                    b = "0x" + hex[5] + hex[6];
+                }
+                return +(r) + "," + +(g) + "," + +(b);
+            }
+
+            // --- B. ŞİFRE GÖZ İKONU MOTORU ---
+            const pwInput = document.getElementById('sifre');
+            const toggleBtn = document.getElementById('togglePassword');
+            const eyeOpen = document.getElementById('eyeIconOpen');
+            const eyeClosed = document.getElementById('eyeIconClosed');
+
+            toggleBtn.addEventListener('click', () => {
+                const type = pwInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                pwInput.setAttribute('type', type);
+
+                if (type === 'text') {
+                    eyeOpen.style.display = 'none';
+                    eyeClosed.style.display = 'block';
+                } else {
+                    eyeOpen.style.display = 'block';
+                    eyeClosed.style.display = 'none';
+                }
+            });
+
+            // --- C. 3D TILT FİZİK MOTORU (Vanilla JS Vanilla-Tilt benzeri) ---
+            const tiltElements = document.querySelectorAll('.role-card');
+
+            tiltElements.forEach(el => {
+                el.addEventListener('mousemove', (e) => {
+                    const rect = el.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = ((y - centerY) / centerY) * -10; // Max 10 derece
+                    const rotateY = ((x - centerX) / centerX) * 10;
+
+                    el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                });
+
+                el.addEventListener('mouseleave', () => {
+                    if(el.classList.contains('active')) {
+                        el.style.transform = `perspective(1000px) translateY(-10px) scale(1.02) rotateX(0deg) rotateY(0deg)`;
+                    } else {
+                        el.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                    }
+                });
+            });
+
+            // --- D. CANVAS PARTICLE (YAPAY ZEKA TOZU) MOTORU ---
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let particleColor = '#b026ff'; // Başlangıç rengi
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = Math.random() * 1 - 0.5;
+                    this.speedY = Math.random() * -1 - 0.5; // Yukarı doğru çıkış
+                    this.life = Math.random() * 100;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.life -= 0.5;
+
+                    // Ekrandan çıkarsa veya ömrü biterse yeniden doğ
+                    if (this.y < 0 || this.x < 0 || this.x > canvas.width || this.life <= 0) {
+                        this.x = Math.random() * canvas.width;
+                        this.y = canvas.height;
+                        this.life = 100;
+                    }
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = particleColor;
+
+                    // Şeffaflığı ömre göre ayarla
+                    ctx.globalAlpha = this.life / 100;
+                    ctx.fill();
+                    ctx.globalAlpha = 1; // Reset
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < 260; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+
+                // Noktalar arası çizgi çiz (Ağ efekti)
+                connectParticles();
+                requestAnimationFrame(animateParticles);
+            }
+
+            function connectParticles() {
+                for (let a = 0; a < particles.length; a++) {
+                    for (let b = a; b < particles.length; b++) {
+                        let dx = particles[a].x - particles[b].x;
+                        let dy = particles[a].y - particles[b].y;
+                        let distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < 118) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = particleColor;
+                            ctx.globalAlpha = 1 - (distance / 118);
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(particles[a].x, particles[a].y);
+                            ctx.lineTo(particles[b].x, particles[b].y);
+                            ctx.stroke();
+                            ctx.globalAlpha = 1;
+                        }
+                    }
+                }
+            }
+
+            // Dışarıdan renk güncelleme fonksiyonu (Rol değiştiğinde tetiklenir)
+            function updateParticles(newColor) {
+                particleColor = newColor;
+            }
+
+            initParticles();
+            animateParticles();
+
+            // Başlangıç animasyonu için sistemi tetikle
+            setTimeout(() => {
+                const sysTitle = document.getElementById('sysTitle');
+                sysTitle.style.color = '#b026ff';
+                sysTitle.style.textShadow = '0 0 20px rgba(176, 38, 255, 0.8)';
+            }, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% load app_extras %}
+
+{% block title %}Ödevler{% endblock %}
+
+{% block content %}
+<style>
+    .homeworks-page {
+        display: grid;
+        gap: 18px;
+    }
+
+    .homeworks-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 28px;
+        border-radius: 30px;
+        background:
+            radial-gradient(circle at 92% 0%, rgba(180, 77, 255, 0.24), transparent 34%),
+            radial-gradient(circle at 10% 92%, rgba(245, 158, 11, 0.10), transparent 30%),
+            linear-gradient(145deg, rgba(25, 13, 47, 0.95), rgba(10, 5, 22, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .homeworks-hero::after {
+        content: "";
+        position: absolute;
+        width: 270px;
+        height: 270px;
+        right: -95px;
+        top: -105px;
+        border-radius: 999px;
+        background: rgba(139, 61, 255, 0.22);
+    }
+
+    .homeworks-hero > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .homeworks-hero h1 {
+        margin: 12px 0 8px;
+        color: white;
+        font-size: 38px;
+        line-height: 1.05;
+        letter-spacing: -0.8px;
+    }
+
+    .homeworks-hero p {
+        margin: 0;
+        max-width: 820px;
+        color: #bca9df;
+        line-height: 1.55;
+        font-weight: 650;
+    }
+
+    .homeworks-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .homeworks-toolbar h2 {
+        margin: 0 0 6px;
+        color: white;
+        font-size: 23px;
+        letter-spacing: -0.4px;
+    }
+
+    .homeworks-toolbar p {
+        margin: 0;
+        color: #bca9df;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .homeworks-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .homeworks-search input {
+        width: 330px;
+        height: 48px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(5, 2, 11, 0.82);
+        color: white;
+        outline: none;
+        padding: 0 15px;
+    }
+
+    .homeworks-search input::placeholder {
+        color: #9f8ec8;
+    }
+
+    .homeworks-search input:focus {
+        border-color: rgba(216, 180, 254, 0.58);
+        box-shadow: 0 0 0 4px rgba(139, 61, 255, 0.16);
+    }
+
+    .homeworks-search button {
+        height: 48px;
+        border: 0;
+        border-radius: 16px;
+        padding: 0 18px;
+        color: white;
+        cursor: pointer;
+        font-weight: 950;
+        background: linear-gradient(135deg, #d8b4fe, #a855f7 45%, #6d28d9);
+        box-shadow: 0 16px 34px rgba(139, 61, 255, 0.28);
+    }
+
+    .homework-title-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        font-weight: 950;
+    }
+
+    .homework-title-cell::before {
+        content: "📝";
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: rgba(245, 158, 11, 0.15);
+        border: 1px solid rgba(245, 158, 11, 0.24);
+        box-shadow: 0 12px 28px rgba(245, 158, 11, 0.10);
+    }
+
+    .homework-chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 11px;
+        border-radius: 999px;
+        color: #e9ddfb;
+        background: rgba(255, 255, 255, 0.065);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        font-weight: 900;
+    }
+
+    .date-chip {
+        color: #f3e8ff;
+        background: rgba(139, 61, 255, 0.16);
+        border-color: rgba(216, 180, 254, 0.20);
+    }
+
+    @media (max-width: 760px) {
+        .homeworks-hero,
+        .homeworks-toolbar {
+            display: grid;
+        }
+
+        .homeworks-search {
+            display: grid;
+            grid-template-columns: 1fr auto;
+        }
+
+        .homeworks-search input {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="homeworks-page">
+    <div class="homeworks-hero">
+        <div>
+            <span class="page-label">Ödev Yönetimi</span>
+            <h1>
+                {% if rol == "OGRENCI" %}
+                    Ödevlerim
+                {% elif rol == "VELI" %}
+                    Çocuğumun Ödevleri
+                {% elif rol == "OGRETMEN" %}
+                    Verdiğim Ödevler
+                {% else %}
+                    Ödevler
+                {% endif %}
+            </h1>
+            <p>Ödevler Firestore üzerinden listelenir. Son teslim tarihi geçen ödevler öğrenciler için kapanır.</p>
+        </div>
+
+        {% if rol == "OGRETMEN" %}
+            <a href="{% url 'odev_ekle' %}" class="primary-btn">+ Yeni Ödev Ver</a>
+        {% endif %}
+    </div>
+
+    <section class="panel-card">
+        <div class="homeworks-toolbar">
+            <div>
+                <h2>Ödev Listesi</h2>
+                <p>Ödev detayları, ders bilgisi ve son teslim durumu.</p>
+            </div>
+
+            <form method="get" class="homeworks-search">
+                <input type="text" name="arama" value="{{ arama }}" placeholder="Ödev, sınıf, ders ara...">
+                <button type="submit">Ara</button>
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Başlık</th>
+                        <th>Sınıf</th>
+                        <th>Ders</th>
+                        <th>Öğretmen</th>
+                        <th>Son Teslim</th>
+                        <th>Durum</th>
+                        {% if rol == "OGRETMEN" %}
+                            <th class="text-right">İşlemler</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for odev in odevler %}
+                        <tr>
+                            <td>
+                                <span class="homework-title-cell">{{ odev.baslik }}</span>
+                                {% if odev.gorsel_url %}
+                                    <a href="{{ odev.gorsel_url }}" target="_blank" rel="noopener noreferrer" style="display:block; margin-top:10px;">
+                                        <img src="{{ odev.gorsel_url }}" alt="{{ odev.baslik }}" style="width:140px; max-width:100%; border-radius:14px; border:1px solid rgba(255,255,255,.14);">
+                                    </a>
+                                {% endif %}
+                            </td>
+                            <td><span class="homework-chip">{{ odev.sinif_ad }}</span></td>
+                            <td><span class="homework-chip">{{ odev.ders_ad }}</span></td>
+                            <td>{{ odev.ogretmen_ad }}</td>
+                            <td><span class="homework-chip date-chip">{{ odev.son_teslim_tarihi|tr_tarih }}</span></td>
+                            <td>
+                                {% if odev.son_teslim_tarihi|sure_doldu %}
+                                    <span class="status-badge danger">Süresi Doldu</span>
+                                {% else %}
+                                    <span class="status-badge success">Teslime Açık</span>
+                                {% endif %}
+                            </td>
+
+                            {% if rol == "OGRETMEN" %}
+                                <td class="text-right action-links">
+                                    <a href="{% url 'odev_duzenle' odev.id %}">Düzenle</a>
+                                    <a
+                                        href="{% url 'odev_sil' odev.id %}"
+                                        class="danger-link"
+                                        onclick="return confirm('Bu ödevi silmek istediğinize emin misiniz?')"
+                                    >
+                                        Sil
+                                    </a>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="{% if rol == 'OGRETMEN' %}7{% else %}6{% endif %}" class="empty-row">
+                                Henüz ödev kaydı bulunmuyor.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
